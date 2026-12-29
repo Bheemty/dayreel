@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 export type Discipline = "UI" | "Code" | "Sketch" | "Ship" | "Study" | "Data" | "Write";
 
-export type UserRoleId =
+export type BuiltInRoleId =
   | "designer"
   | "frontend"
   | "developer"
@@ -18,6 +18,8 @@ export type UserRoleId =
   | "founder"
   | "student"
   | "maker";
+
+export type UserRoleId = BuiltInRoleId | (string & {});
 
 export interface RoleTagOption {
   id: Discipline;
@@ -51,6 +53,7 @@ export interface RoleProfile {
   quickStarters: RoleStarter[];
   checklistStep2: string;
   checklistStep3: string;
+  isCustom?: boolean;
 }
 
 export const ROLE_PROFILES: RoleProfile[] = [
@@ -457,16 +460,370 @@ const LEGACY_MAKER_PROFILE: RoleProfile = {
   recapLine: "Showing up for the craft.",
 };
 
-export const ROLE_MAP: Record<UserRoleId, RoleProfile> = {
+export const ROLE_MAP: Record<string, RoleProfile> = {
   ...ROLE_PROFILES.reduce((acc, r) => {
     acc[r.id] = r;
     return acc;
-  }, {} as Record<UserRoleId, RoleProfile>),
+  }, {} as Record<string, RoleProfile>),
   maker: LEGACY_MAKER_PROFILE,
 };
 
+// Rich domain-specific tag bank (12 per role) powering suggestions + type-ahead search
+export const ROLE_SUGGESTED_TAGS: Record<string, RoleTagOption[]> = {
+  designer: [
+    { id: "UI", label: "UI" },
+    { id: "Sketch", label: "UX Flow" },
+    { id: "Sketch", label: "Wireframe" },
+    { id: "UI", label: "Design System" },
+    { id: "Code", label: "Prototype" },
+    { id: "UI", label: "Typography" },
+    { id: "UI", label: "Figma" },
+    { id: "Study", label: "Accessibility" },
+    { id: "Study", label: "User Research" },
+    { id: "Study", label: "Critique" },
+    { id: "Ship", label: "Handoff" },
+    { id: "UI", label: "Motion" },
+  ],
+  frontend: [
+    { id: "Code", label: "Component" },
+    { id: "UI", label: "CSS / Layout" },
+    { id: "Code", label: "React / Next" },
+    { id: "UI", label: "Animation" },
+    { id: "UI", label: "Responsive" },
+    { id: "Study", label: "Accessibility" },
+    { id: "Code", label: "State" },
+    { id: "Data", label: "Perf" },
+    { id: "Study", label: "Debug" },
+    { id: "Code", label: "Testing" },
+    { id: "Ship", label: "Release" },
+    { id: "UI", label: "Mobile" },
+  ],
+  developer: [
+    { id: "Code", label: "API" },
+    { id: "Data", label: "Database" },
+    { id: "Data", label: "SQL" },
+    { id: "Code", label: "Auth" },
+    { id: "Data", label: "Caching" },
+    { id: "Sketch", label: "Architecture" },
+    { id: "Code", label: "Refactor" },
+    { id: "Code", label: "Queue / Job" },
+    { id: "Study", label: "Bug Fix" },
+    { id: "Code", label: "Tests" },
+    { id: "Ship", label: "Merged PR" },
+    { id: "Write", label: "Docs" },
+  ],
+  analyst: [
+    { id: "Data", label: "SQL" },
+    { id: "UI", label: "Dashboard" },
+    { id: "Code", label: "ETL / Pipeline" },
+    { id: "Code", label: "Python" },
+    { id: "Data", label: "dbt" },
+    { id: "Data", label: "Cohort" },
+    { id: "Data", label: "A/B Test" },
+    { id: "Data", label: "Forecast" },
+    { id: "UI", label: "Visualization" },
+    { id: "Study", label: "Data Quality" },
+    { id: "Write", label: "Report" },
+    { id: "Study", label: "Insight" },
+  ],
+  ai: [
+    { id: "Code", label: "Prompting" },
+    { id: "Study", label: "Eval" },
+    { id: "Code", label: "RAG" },
+    { id: "Code", label: "Fine-tuning" },
+    { id: "Data", label: "Dataset" },
+    { id: "Code", label: "Model" },
+    { id: "Code", label: "Agent Flow" },
+    { id: "Data", label: "Latency" },
+    { id: "Study", label: "Guardrails" },
+    { id: "Data", label: "Benchmark" },
+    { id: "Write", label: "Notes" },
+    { id: "Ship", label: "Deployed" },
+  ],
+  devops: [
+    { id: "Ship", label: "CI/CD" },
+    { id: "Code", label: "Docker" },
+    { id: "Code", label: "Kubernetes" },
+    { id: "Code", label: "Terraform" },
+    { id: "Code", label: "Cloud / AWS" },
+    { id: "Data", label: "Monitoring" },
+    { id: "Data", label: "Alerts" },
+    { id: "Study", label: "Security" },
+    { id: "Ship", label: "Deploy" },
+    { id: "Study", label: "Incident Fix" },
+    { id: "Write", label: "Runbook" },
+    { id: "Data", label: "Cost Opt" },
+  ],
+  qa: [
+    { id: "Code", label: "Playwright" },
+    { id: "Code", label: "E2E Test" },
+    { id: "Code", label: "Unit Test" },
+    { id: "Study", label: "Bug Found" },
+    { id: "Study", label: "Regression" },
+    { id: "Code", label: "API Test" },
+    { id: "Study", label: "Mobile QA" },
+    { id: "Study", label: "Accessibility" },
+    { id: "Data", label: "Load Test" },
+    { id: "Write", label: "Test Plan" },
+    { id: "Data", label: "Coverage" },
+    { id: "Ship", label: "Sign-off" },
+  ],
+  security: [
+    { id: "Study", label: "Audit" },
+    { id: "Ship", label: "Patch" },
+    { id: "Code", label: "IAM / Auth" },
+    { id: "Study", label: "OWASP" },
+    { id: "Data", label: "SIEM / Alert" },
+    { id: "Sketch", label: "Threat Model" },
+    { id: "Code", label: "Pentest Lab" },
+    { id: "Write", label: "Compliance" },
+    { id: "Code", label: "Script" },
+    { id: "Study", label: "Incident" },
+    { id: "Ship", label: "Hardening" },
+    { id: "Write", label: "Policy" },
+  ],
+  pm: [
+    { id: "Write", label: "PRD / Spec" },
+    { id: "Study", label: "User Call" },
+    { id: "Sketch", label: "Roadmap" },
+    { id: "Data", label: "Metrics" },
+    { id: "Study", label: "Discovery" },
+    { id: "Write", label: "Prioritization" },
+    { id: "Sketch", label: "Wireframe" },
+    { id: "Data", label: "Experiment" },
+    { id: "Write", label: "Stakeholders" },
+    { id: "Write", label: "Sprint Plan" },
+    { id: "Study", label: "Retro" },
+    { id: "Ship", label: "Launch" },
+  ],
+  writer: [
+    { id: "Write", label: "Draft" },
+    { id: "Write", label: "API Docs" },
+    { id: "Write", label: "Tutorial" },
+    { id: "Write", label: "Case Study" },
+    { id: "Write", label: "Editing" },
+    { id: "Study", label: "Research" },
+    { id: "Data", label: "SEO" },
+    { id: "UI", label: "UX Copy" },
+    { id: "Write", label: "Changelog" },
+    { id: "Sketch", label: "Outline" },
+    { id: "Write", label: "Newsletter" },
+    { id: "Ship", label: "Published" },
+  ],
+  founder: [
+    { id: "Ship", label: "Launch" },
+    { id: "Write", label: "Customer Call" },
+    { id: "Data", label: "Sales" },
+    { id: "Data", label: "Growth" },
+    { id: "Data", label: "Pricing" },
+    { id: "UI", label: "Product" },
+    { id: "Code", label: "Build" },
+    { id: "Write", label: "Hiring" },
+    { id: "Sketch", label: "Strategy" },
+    { id: "Write", label: "Fundraising" },
+    { id: "Study", label: "Support" },
+    { id: "Ship", label: "Partnership" },
+  ],
+  student: [
+    { id: "Study", label: "Lesson" },
+    { id: "Code", label: "Practice Lab" },
+    { id: "Ship", label: "Project" },
+    { id: "Code", label: "Algorithm" },
+    { id: "Write", label: "Notes" },
+    { id: "Study", label: "Review" },
+    { id: "Study", label: "Quiz" },
+    { id: "Study", label: "Reading" },
+    { id: "Write", label: "Case Study" },
+    { id: "UI", label: "Portfolio" },
+    { id: "Ship", label: "Hackathon" },
+    { id: "Ship", label: "Milestone" },
+  ],
+};
+
+function slugifyRoleId(rawName: string): string {
+  const slug = rawName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 28);
+  return `custom-${slug || "role"}`;
+}
+
+export function buildCustomRoleProfile(rawName: string): RoleProfile {
+  const cleanName = rawName.trim().slice(0, 40) || "Builder";
+  const lower = cleanName.toLowerCase();
+  const shortLabel = cleanName.split(/\s+/).slice(0, 2).join(" ");
+
+  let category: RoleProfile["category"] = "Product & Growth";
+  let noun = "daily log";
+  let dashboardHeading = "What did you move forward today";
+  let baseTags: RoleTagOption[] = [
+    { id: "Ship", label: "Progress" },
+    { id: "Study", label: "Research" },
+    { id: "Write", label: "Notes" },
+    { id: "Sketch", label: "Plan" },
+    { id: "Data", label: "Metrics" },
+    { id: "Code", label: "Tooling" },
+    { id: "UI", label: "Presentation" },
+    { id: "Ship", label: "Milestone" },
+  ];
+  let starters: RoleStarter[] = [
+    { label: "Shipped win", title: `Completed ${cleanName} milestone on `, tag: "Ship" },
+    { label: "Key learning", title: "Captured useful takeaway about ", tag: "Study" },
+    { label: "Next step", title: "Mapped clear plan for ", tag: "Sketch" },
+  ];
+  let sampleTag: Discipline = "Ship";
+
+  if (/design|motion|brand|3d|illustrat|ux|ui|graphic|visual/.test(lower)) {
+    category = "Design";
+    noun = "design drop";
+    dashboardHeading = "What did you craft today";
+    baseTags = ROLE_SUGGESTED_TAGS.designer.slice(0, 8);
+    starters = ROLE_PROFILES[0].quickStarters;
+    sampleTag = "UI";
+  } else if (/data|bi|sql|analytic|scientist|economist|research/.test(lower)) {
+    category = "Data & AI";
+    noun = "insight";
+    dashboardHeading = "What did you uncover today";
+    baseTags = ROLE_SUGGESTED_TAGS.analyst.slice(0, 8);
+    starters = ROLE_PROFILES[3].quickStarters;
+    sampleTag = "Data";
+  } else if (/\bai\b|ml|llm|machine|prompt|robotics/.test(lower)) {
+    category = "Data & AI";
+    noun = "experiment";
+    dashboardHeading = "What did you test today";
+    baseTags = ROLE_SUGGESTED_TAGS.ai.slice(0, 8);
+    starters = ROLE_PROFILES[4].quickStarters;
+    sampleTag = "Code";
+  } else if (/qa|test|sdet|quality/.test(lower)) {
+    category = "Engineering";
+    noun = "test note";
+    dashboardHeading = "What did you verify today";
+    baseTags = ROLE_SUGGESTED_TAGS.qa.slice(0, 8);
+    starters = ROLE_PROFILES[6].quickStarters;
+    sampleTag = "Study";
+  } else if (/devops|sre|cloud|infra|platform|network|sysadmin/.test(lower)) {
+    category = "Engineering";
+    noun = "ops log";
+    dashboardHeading = "What did you stabilize today";
+    baseTags = ROLE_SUGGESTED_TAGS.devops.slice(0, 8);
+    starters = ROLE_PROFILES[5].quickStarters;
+    sampleTag = "Ship";
+  } else if (/sec|cyber|soc|pentest|infosec/.test(lower)) {
+    category = "Engineering";
+    noun = "security note";
+    dashboardHeading = "What did you harden today";
+    baseTags = ROLE_SUGGESTED_TAGS.security.slice(0, 8);
+    starters = ROLE_PROFILES[7].quickStarters;
+    sampleTag = "Study";
+  } else if (/eng|dev|code|program|blockchain|solidity|rust|game|mobile|web/.test(lower)) {
+    category = "Engineering";
+    noun = "ship log";
+    dashboardHeading = "What did you build today";
+    baseTags = ROLE_SUGGESTED_TAGS.developer.slice(0, 8);
+    starters = ROLE_PROFILES[2].quickStarters;
+    sampleTag = "Code";
+  } else if (/market|growth|seo|sales|community|ops|support|success|hr|recru/.test(lower)) {
+    category = "Product & Growth";
+    noun = "update";
+    dashboardHeading = "What moved the needle today";
+    baseTags = [
+      { id: "Data", label: "Campaign" },
+      { id: "Write", label: "Copy / Post" },
+      { id: "Study", label: "Audience" },
+      { id: "Data", label: "Conversion" },
+      { id: "Ship", label: "Launch" },
+      { id: "Sketch", label: "Strategy" },
+      { id: "Write", label: "Outreach" },
+      { id: "Data", label: "Report" },
+    ];
+    sampleTag = "Data";
+  } else if (/write|edit|content|doc|journal/.test(lower)) {
+    category = "Product & Growth";
+    noun = "draft log";
+    dashboardHeading = "What did you write today";
+    baseTags = ROLE_SUGGESTED_TAGS.writer.slice(0, 8);
+    starters = ROLE_PROFILES[9].quickStarters;
+    sampleTag = "Write";
+  } else if (/student|intern|fellow|learn/.test(lower)) {
+    category = "Learning";
+    noun = "study log";
+    dashboardHeading = "What did you learn today";
+    baseTags = ROLE_SUGGESTED_TAGS.student.slice(0, 8);
+    starters = ROLE_PROFILES[11].quickStarters;
+    sampleTag = "Study";
+  }
+
+  return {
+    id: slugifyRoleId(cleanName),
+    label: cleanName,
+    shortLabel,
+    category,
+    noun,
+    dashboardHeading,
+    dashboardSub: `Tailored ${cleanName} log — capture one honest win in 10 seconds.`,
+    tagline: `Keep daily ${cleanName.toLowerCase()} milestones, notes, and proof in one living reel.`,
+    promptPlaceholder: `What ${cleanName.toLowerCase()} win moved forward?`,
+    notePlaceholder: "Quick context, link, or takeaway (optional)...",
+    sampleTitle: `Shipped meaningful ${cleanName.toLowerCase()} improvement`,
+    sampleNote: `Logged a clear step forward so progress stays visible every Friday.`,
+    sampleTag,
+    recapLine: `Steady ${shortLabel.toLowerCase()} progress, every week.`,
+    defaultGoal: 5,
+    tags: Array.from(new Set(baseTags.map((t) => t.id))),
+    roleTags: baseTags.slice(0, 5),
+    quickStarters: starters,
+    checklistStep2: `Post your first ${noun}`,
+    checklistStep3: `Share your ${shortLabel} proof link`,
+    isCustom: true,
+  };
+}
+
+export function getAllRoles(state: Pick<DayReelState, "customRoles">): RoleProfile[] {
+  const custom = Array.isArray(state.customRoles) ? state.customRoles : [];
+  return [...ROLE_PROFILES, ...custom];
+}
+
+export function getRoleProfile(
+  state: Pick<DayReelState, "customRoles">,
+  roleId: UserRoleId
+): RoleProfile {
+  const custom = (state.customRoles ?? []).find((r) => r.id === roleId);
+  if (custom) return custom;
+  return ROLE_MAP[roleId] ?? ROLE_PROFILES[0];
+}
+
+export function getSuggestedTagsForRole(
+  state: Pick<DayReelState, "customTags">,
+  role: RoleProfile
+): RoleTagOption[] {
+  const seen = new Set<string>();
+  const out: RoleTagOption[] = [];
+  const push = (opt: RoleTagOption) => {
+    const key = opt.label.trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    out.push(opt);
+  };
+  for (const t of role.roleTags) push(t);
+  for (const t of ROLE_SUGGESTED_TAGS[role.id] ?? []) push(t);
+  for (const ct of state.customTags ?? []) {
+    push({ id: role.sampleTag, label: ct });
+  }
+  for (const list of Object.values(ROLE_SUGGESTED_TAGS)) {
+    for (const t of list.slice(0, 3)) push(t);
+  }
+  return out;
+}
+
 export function getRoleTagLabel(role: RoleProfile, tag: Discipline): string {
   return role.roleTags.find((t) => t.id === tag)?.label ?? tag;
+}
+
+export function getFrameTagDisplay(frame: ReelFrame, role: RoleProfile): string {
+  if (frame.tagLabel && frame.tagLabel.trim()) return frame.tagLabel.trim();
+  return getRoleTagLabel(role, frame.discipline);
 }
 
 export interface ReelNote {
@@ -494,6 +851,7 @@ export interface ReelFrame {
   externalUrl?: string;
   highlights?: string[];
   discipline: Discipline;
+  tagLabel?: string;
   authorHandle: string;
   authorName: string;
   timestamp: string;
@@ -551,6 +909,8 @@ export interface DayReelState {
   sharedLinkOnce: boolean;
   checklistDismissed: boolean;
   circleMembers: CircleMember[];
+  customRoles: RoleProfile[];
+  customTags: string[];
   accounts: LocalAccount[];
   frames: ReelFrame[];
   streakDays: boolean[]; // 42 days, index 41 = today
@@ -872,6 +1232,8 @@ const INITIAL_STATE: DayReelState = {
   sharedLinkOnce: false,
   checklistDismissed: false,
   circleMembers: SAMPLE_CIRCLE,
+  customRoles: [],
+  customTags: [],
   accounts: [],
   frames: INITIAL_FRAMES,
   streakDays: INITIAL_STREAK_DAYS,
@@ -907,6 +1269,8 @@ function getSnapshot(): DayReelState {
       reminderTime: formatReminderTime(parsed.reminderTime || INITIAL_STATE.reminderTime),
       circleMembers:
         Array.isArray(parsed.circleMembers) ? parsed.circleMembers : SAMPLE_CIRCLE,
+      customRoles: Array.isArray(parsed.customRoles) ? parsed.customRoles : [],
+      customTags: Array.isArray(parsed.customTags) ? parsed.customTags : [],
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
       frames: Array.isArray(parsed.frames) && parsed.frames.length > 0 ? parsed.frames : INITIAL_FRAMES,
       streakDays:
@@ -1088,7 +1452,7 @@ export function completeOnboarding(input: {
       .toLowerCase()
       .replace(/[^a-z0-9-_]/g, "")
       .slice(0, 24) || "builder";
-  const roleInfo = ROLE_MAP[input.role];
+  const roleInfo = getRoleProfile(getSnapshot(), input.role);
   commitState((prev) => {
     const nextAccounts = prev.accounts.map((a) =>
       a.email === prev.currentEmail
@@ -1158,8 +1522,42 @@ export function dismissChecklist() {
   commitState((prev) => ({ ...prev, checklistDismissed: true }));
 }
 
+export function createCustomRole(rawName: string): RoleProfile {
+  const cleanName = rawName.trim().slice(0, 40);
+  const existingState = getSnapshot();
+  const existing = getAllRoles(existingState).find(
+    (r) => r.label.toLowerCase() === cleanName.toLowerCase()
+  );
+  if (existing) return existing;
+  const profile = buildCustomRoleProfile(cleanName);
+  commitState((prev) => ({
+    ...prev,
+    customRoles: [
+      ...(prev.customRoles ?? []).filter((r) => r.id !== profile.id),
+      profile,
+    ],
+  }));
+  return profile;
+}
+
+export function addCustomTag(rawTag: string): string {
+  const clean = rawTag.trim().slice(0, 26);
+  if (!clean) return "";
+  commitState((prev) => {
+    const exists = (prev.customTags ?? []).some(
+      (t) => t.toLowerCase() === clean.toLowerCase()
+    );
+    if (exists) return prev;
+    return {
+      ...prev,
+      customTags: [clean, ...(prev.customTags ?? [])].slice(0, 40),
+    };
+  });
+  return clean;
+}
+
 export function switchRole(nextRole: UserRoleId) {
-  const info = ROLE_MAP[nextRole] ?? ROLE_MAP.designer;
+  const info = getRoleProfile(getSnapshot(), nextRole);
   commitState((prev) => ({
     ...prev,
     role: nextRole,
@@ -1270,6 +1668,7 @@ export function addFrame(input: {
   externalUrl?: string;
   highlights?: string[];
   discipline: Discipline;
+  tagLabel?: string;
   image?: string;
   images?: string[];
   tint?: ReelFrame["tint"];
@@ -1299,6 +1698,7 @@ export function addFrame(input: {
         ? input.highlights
         : undefined,
     discipline: input.discipline,
+    tagLabel: input.tagLabel?.trim() || undefined,
     authorHandle: state.handle,
     authorName: state.displayName,
     timestamp: "Just now",

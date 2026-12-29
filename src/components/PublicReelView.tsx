@@ -11,6 +11,8 @@ import {
   DISCIPLINES,
   getFrameImages,
   getFrameNotes,
+  getFrameTagDisplay,
+  getRoleProfile,
   markSharedLink,
   togglePulse,
   useDayReelState,
@@ -19,6 +21,7 @@ import {
 
 export function PublicReelView({ routeHandle }: { routeHandle: string }) {
   const state = useDayReelState();
+  const roleInfo = getRoleProfile(state, state.role);
   const [filter, setFilter] = useState<"All" | Discipline>("All");
   const [copied, setCopied] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -189,7 +192,7 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
                   <div>
                     <div className="flex items-center justify-between text-[0.8125rem]">
                       <span className="font-medium text-[var(--dr-primary)]">
-                        {frame.discipline}
+                        {getFrameTagDisplay(frame, roleInfo)}
                       </span>
                       <span className="font-mono-num text-[var(--dr-ink-muted)]">
                         Day {frame.dayNumber}

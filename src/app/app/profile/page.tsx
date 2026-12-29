@@ -7,9 +7,9 @@ import { Camera, Check, ExternalLink, LogOut, Trash2, Users } from "lucide-react
 import { AppShell } from "@/components/AppShell";
 import {
   deleteAccount,
+  getAllRoles,
+  getRoleProfile,
   REMINDER_OPTIONS_12H,
-  ROLE_MAP,
-  ROLE_PROFILES,
   signOutAccount,
   updateProfile,
   useDayReelState,
@@ -19,6 +19,7 @@ import {
 export default function ProfilePage() {
   const router = useRouter();
   const state = useDayReelState();
+  const allRoles = getAllRoles(state);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [displayName, setDisplayName] = useState(state.displayName);
@@ -51,7 +52,7 @@ export default function ProfilePage() {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     const roleChanged = role !== state.role;
-    const nextRoleInfo = ROLE_MAP[role];
+    const nextRoleInfo = getRoleProfile(state, role);
     updateProfile({
       displayName: displayName.trim() || state.displayName,
       handle,
@@ -215,9 +216,9 @@ export default function ProfilePage() {
                 onChange={(e) => setRole(e.target.value as UserRoleId)}
                 className="min-h-[48px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 focus:border-[var(--dr-primary)] focus:outline-none"
               >
-                {ROLE_PROFILES.map((r) => (
+                {allRoles.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.label}
+                    {r.label}{r.isCustom ? " (Custom)" : ""}
                   </option>
                 ))}
               </select>

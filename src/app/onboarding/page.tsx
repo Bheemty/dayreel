@@ -4,12 +4,14 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, Check, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import {
+  buildCustomRoleProfile,
   completeOnboarding,
-  ROLE_MAP,
-  ROLE_PROFILES,
+  createCustomRole,
+  getAllRoles,
+  getRoleProfile,
   useDayReelState,
   type UserRoleId,
 } from "@/lib/dayreel-store";
@@ -28,22 +30,49 @@ function OnboardingContent() {
   const state = useDayReelState();
   const reduce = useReducedMotion();
 
+  const allRoles = getAllRoles(state);
   const paramRole = params.get("role") as UserRoleId | null;
   const initialRole: UserRoleId =
-    paramRole && ROLE_MAP[paramRole] ? paramRole : state.role || "designer";
+    paramRole && allRoles.some((r) => r.id === paramRole)
+      ? paramRole
+      : state.role || "designer";
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [role, setRole] = useState<UserRoleId>(initialRole);
+  const [addingCustom, setAddingCustom] = useState(false);
+  const [customRoleName, setCustomRoleName] = useState("");
   const [displayName, setDisplayName] = useState(state.displayName || "");
   const [handle, setHandle] = useState(state.handle || "");
   const [weeklyGoal, setWeeklyGoal] = useState(
-    ROLE_MAP[initialRole]?.defaultGoal || state.weeklyGoal || 5
+    getRoleProfile(state, initialRole).defaultGoal || state.weeklyGoal || 5
   );
   const [reminderTime, setReminderTime] = useState(state.reminderTime || "6:00 PM");
   const [firstFrameTitle, setFirstFrameTitle] = useState("");
 
-  const roleProfile = ROLE_MAP[role] ?? ROLE_PROFILES[0];
+  const roleProfile = addingCustom && customRoleName.trim()
+    ? buildCustomRoleProfile(customRoleName)
+    : getRoleProfile(state, role);
   const progressPct = step === 4 ? 100 : (step / 3) * 100;
+
+  const confirmCustomRole = () => {
+    const clean = customRoleName.trim();
+    if (!clean) return;
+    const created = createCustomRole(clean);
+    setRole(created.id);
+    setWeeklyGoal(created.defaultGoal);
+    setAddingCustom(false);
+    setCustomRoleName("");
+  };
+
+  const handleContinueStep1 = () => {
+    if (addingCustom && customRoleName.trim()) {
+      const created = createCustomRole(customRoleName);
+      setRole(created.id);
+      setWeeklyGoal(created.defaultGoal);
+      setAddingCustom(false);
+    }
+    setStep(2);
+  };
 
   const finish = (skipDrop = false) => {
     completeOnboarding({
@@ -115,18 +144,19 @@ function OnboardingContent() {
                   Pick your role in tech
                 </h1>
                 <p className="mt-2.5 text-[1rem] text-[var(--dr-ink-secondary)]">
-                  We tailor your dashboard heading, quick starters, tag names, and Friday recap card automatically.
+                  Don&apos;t see your role? Add it below — we automatically tailor your dashboard, starters, tags, and recap card.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {ROLE_PROFILES.map((item) => {
-                  const active = role === item.id;
+                {allRoles.map((item) => {
+                  const active = !addingCustom && role === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => {
+                        setAddingCustom(false);
                         setRole(item.id);
                         setWeeklyGoal(item.defaultGoal);
                       }}
@@ -138,7 +168,7 @@ function OnboardingContent() {
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
-                        <span className="font-display text-[0.96875rem] font-bold text-[var(--dr-ink)]">
+                        <span className="font-display truncate text-[0.96875rem] font-bold text-[var(--dr-ink)]">
                           {item.label}
                         </span>
                         {active && (
@@ -146,14 +176,88 @@ function OnboardingContent() {
                         )}
                       </div>
                       <span className="mt-0.5 text-[0.75rem] text-[var(--dr-ink-muted)]">
-                        {item.category}
+                        {item.isCustom ? "Custom role" : item.category}
                       </span>
                     </button>
                   );
                 })}
+
+                {/* Custom Role Trigger Tile */}
+                <button
+                  type="button"
+                  onClick={() => setAddingCustom(true)}
+                  aria-pressed={addingCustom}
+                  className={`flex min-h-[68px] flex-col items-start justify-between rounded-2xl border border-dashed px-4 py-3 text-left transition-[transform,background-color,border-color] duration-150 active:scale-[0.98] ${
+                    addingCustom
+                      ? "border-[var(--dr-primary)] bg-[var(--dr-primary-soft)] text-[var(--dr-ink)]"
+                      : "border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] text-[var(--dr-ink-secondary)] hover:border-[var(--dr-primary)] hover:text-[var(--dr-primary)]"
+                  }`}
+                >
+                  <div className="flex w-full items-center gap-1.5 font-display text-[0.96875rem] font-bold text-[var(--dr-primary)]">
+                    <Plus className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+                    <span>Enter your own role</span>
+                  </div>
+                  <span className="mt-0.5 text-[0.75rem] text-[var(--dr-ink-muted)]">
+                    Tailored automatically
+                  </span>
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+              {/* Inline Custom Role Input */}
+              <AnimatePresence>
+                {addingCustom && (
+                  <motion.div
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="rounded-2xl border border-[var(--dr-primary)] bg-[var(--dr-surface)] p-4 sm:p-5"
+                  >
+                    <label
+                      htmlFor="ob-custom-role"
+                      className="mb-2 block text-[0.875rem] font-semibold text-[var(--dr-ink)]"
+                    >
+                      What role do you work in?
+                    </label>
+                    <div className="flex flex-col gap-2.5 sm:flex-row">
+                      <input
+                        id="ob-custom-role"
+                        type="text"
+                        autoFocus
+                        maxLength={40}
+                        value={customRoleName}
+                        onChange={(e) => setCustomRoleName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && customRoleName.trim()) {
+                            e.preventDefault();
+                            confirmCustomRole();
+                          }
+                        }}
+                        placeholder="e.g. Motion Designer, Blockchain Engineer, SRE..."
+                        className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={confirmCustomRole}
+                        disabled={!customRoleName.trim()}
+                        className="dr-btn-primary inline-flex min-h-[48px] w-full shrink-0 items-center justify-center px-6 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                      >
+                        Create role
+                      </button>
+                    </div>
+                    {customRoleName.trim() && (
+                      <p className="mt-2.5 text-[0.8125rem] text-[var(--dr-ink-secondary)]">
+                        Dashboard prompt preview:{" "}
+                        <strong className="font-semibold text-[var(--dr-ink)]">
+                          &ldquo;{buildCustomRoleProfile(customRoleName).dashboardHeading}?&rdquo;
+                        </strong>
+                      </p>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
                 <div>
                   <label htmlFor="ob-name" className="mb-1.5 block text-[0.875rem] font-medium">
                     Your name
@@ -204,7 +308,7 @@ function OnboardingContent() {
 
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={handleContinueStep1}
                 className="dr-btn-primary inline-flex min-h-[54px] w-full items-center justify-center text-[1rem] font-semibold"
               >
                 Continue as {roleProfile.shortLabel}

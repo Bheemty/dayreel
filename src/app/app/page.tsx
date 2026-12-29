@@ -20,30 +20,36 @@ import { AppShell } from "@/components/AppShell";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { FrameDetailOverlay } from "@/components/FrameDetailOverlay";
 import {
+  addCustomTag,
   addFrame,
   computeBestStreak,
   computeCurrentStreak,
+  createCustomRole,
   deleteFrame,
   dismissChecklist,
+  getAllRoles,
   getFrameImages,
   getFrameNotes,
-  getRoleTagLabel,
+  getFrameTagDisplay,
+  getRoleProfile,
+  getSuggestedTagsForRole,
   markTodayComplete,
-  ROLE_MAP,
-  ROLE_PROFILES,
   switchRole,
   togglePulse,
   useDayReelState,
   useStreakFreeze,
   type Discipline,
   type ReelFrame,
+  type RoleTagOption,
   type UserRoleId,
 } from "@/lib/dayreel-store";
 
 export default function AppFeedPage() {
   const state = useDayReelState();
   const reduce = useReducedMotion();
-  const roleInfo = ROLE_MAP[state.role] ?? ROLE_PROFILES[0];
+  const allRoles = getAllRoles(state);
+  const roleInfo = getRoleProfile(state, state.role);
+  const suggestedTags = getSuggestedTagsForRole(state, roleInfo);
 
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
@@ -51,8 +57,12 @@ export default function AppFeedPage() {
   const [externalUrl, setExternalUrl] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [newRoleDraft, setNewRoleDraft] = useState("");
   const [feedView, setFeedView] = useState<"mine" | "samples">("mine");
   const [selectedTag, setSelectedTag] = useState<Discipline>(roleInfo.sampleTag);
+  const [selectedTagLabel, setSelectedTagLabel] = useState<string>("");
+  const [tagQuery, setTagQuery] = useState("");
+  const [tagMenuOpen, setTagMenuOpen] = useState(false);
   const [imagesData, setImagesData] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -62,6 +72,34 @@ export default function AppFeedPage() {
   const activeTag: Discipline = roleInfo.roleTags.some((t) => t.id === selectedTag)
     ? selectedTag
     : roleInfo.sampleTag;
+  const activeTagLabel =
+    selectedTagLabel.trim() ||
+    roleInfo.roleTags.find((t) => t.id === activeTag)?.label ||
+    activeTag;
+
+  const filteredTagSuggestions = suggestedTags
+    .filter((opt) => {
+      const q = tagQuery.trim().toLowerCase();
+      if (!q) return true;
+      return opt.label.toLowerCase().includes(q) || opt.id.toLowerCase().includes(q);
+    })
+    .slice(0, 8);
+
+  const pickTagOption = (opt: RoleTagOption) => {
+    setSelectedTag(opt.id);
+    setSelectedTagLabel(opt.label);
+    setTagQuery("");
+    setTagMenuOpen(false);
+  };
+
+  const commitCustomTag = (raw: string) => {
+    const clean = addCustomTag(raw);
+    if (!clean) return;
+    setSelectedTag(activeTag);
+    setSelectedTagLabel(clean);
+    setTagQuery("");
+    setTagMenuOpen(false);
+  };
 
   const selectedFrame = selectedId
     ? state.frames.find((f) => f.id === selectedId) ?? null
@@ -107,10 +145,27 @@ export default function AppFeedPage() {
   };
 
   const handleRoleSwitch = (nextRole: UserRoleId) => {
+    const nextInfo = getRoleProfile(state, nextRole);
     switchRole(nextRole);
+    setSelectedTag(nextInfo.sampleTag);
+    setSelectedTagLabel("");
     setRoleMenuOpen(false);
-    setFeedback(`Switched dashboard to ${ROLE_MAP[nextRole].label}.`);
+    setFeedback(`Switched dashboard to ${nextInfo.label}.`);
     window.setTimeout(() => setFeedback(null), 2200);
+  };
+
+  const handleAddRoleInline = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newRoleDraft.trim();
+    if (!clean) return;
+    const created = createCustomRole(clean);
+    switchRole(created.id);
+    setSelectedTag(created.sampleTag);
+    setSelectedTagLabel("");
+    setNewRoleDraft("");
+    setRoleMenuOpen(false);
+    setFeedback(`Created & switched to ${created.label}.`);
+    window.setTimeout(() => setFeedback(null), 2400);
   };
 
   const submitDrop = () => {
@@ -131,6 +186,7 @@ export default function AppFeedPage() {
       body: detailsOpen ? body : undefined,
       externalUrl: detailsOpen ? externalUrl : undefined,
       discipline: activeTag,
+      tagLabel: activeTagLabel,
       images: imagesData,
       tint: tintMap[activeTag],
     });
@@ -138,6 +194,8 @@ export default function AppFeedPage() {
     setNote("");
     setBody("");
     setExternalUrl("");
+    setSelectedTagLabel("");
+    setTagQuery("");
     setDetailsOpen(false);
     setImagesData([]);
     setFeedView("mine");
@@ -175,7 +233,7 @@ export default function AppFeedPage() {
               {roleInfo.dashboardSub}
             </p>
 
-            {/* Instant 1-Tap Role Switcher Dropdown */}
+            {/* Instant 1-Tap Role Switcher Dropdown + Inline Custom Role Creator */}
             <AnimatePresence>
               {roleMenuOpen && (
                 <motion.div
@@ -184,27 +242,50 @@ export default function AppFeedPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
                   transition={{ duration: 0.16 }}
-                  className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-2 shadow-[var(--dr-shadow-frame)] sm:grid-cols-3"
+                  className="mt-3 space-y-2 rounded-2xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-2.5 shadow-[var(--dr-shadow-frame)]"
                 >
-                  {ROLE_PROFILES.map((r) => {
-                    const active = r.id === state.role;
-                    return (
-                      <button
-                        key={r.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleRoleSwitch(r.id)}
-                        className={`flex min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 text-left text-[0.8125rem] font-semibold transition-colors ${
-                          active
-                            ? "bg-[var(--dr-primary)] text-[var(--dr-primary-ink)]"
-                            : "text-[var(--dr-ink)] hover:bg-[var(--dr-surface-tint)]"
-                        }`}
-                      >
-                        <span className="truncate">{r.label}</span>
-                        {active && <Check className="h-3.5 w-3.5 shrink-0" />}
-                      </button>
-                    );
-                  })}
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                    {allRoles.map((r) => {
+                      const active = r.id === state.role;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleRoleSwitch(r.id)}
+                          className={`flex min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 text-left text-[0.8125rem] font-semibold transition-colors ${
+                            active
+                              ? "bg-[var(--dr-primary)] text-[var(--dr-primary-ink)]"
+                              : "text-[var(--dr-ink)] hover:bg-[var(--dr-surface-tint)]"
+                          }`}
+                        >
+                          <span className="truncate">{r.label}</span>
+                          {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <form
+                    onSubmit={handleAddRoleInline}
+                    className="flex flex-col gap-2 border-t border-[var(--dr-border)] pt-2 sm:flex-row"
+                  >
+                    <input
+                      type="text"
+                      maxLength={40}
+                      value={newRoleDraft}
+                      onChange={(e) => setNewRoleDraft(e.target.value)}
+                      placeholder="Add a custom role (e.g. SRE, Motion Designer)..."
+                      className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-3.5 text-[0.875rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newRoleDraft.trim()}
+                      className="dr-btn-secondary inline-flex min-h-[42px] w-full shrink-0 items-center justify-center gap-1.5 px-4 text-[0.8125rem] font-semibold disabled:opacity-45 sm:w-auto"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add role
+                    </button>
+                  </form>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -265,37 +346,138 @@ export default function AppFeedPage() {
                 className="min-h-[52px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.96875rem] font-medium text-[var(--dr-ink)] placeholder:font-normal placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
               />
 
-              {/* Role-Labeled Tags + Primary Action */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {/* Role-Specific Suggested Tags + Type-Ahead Custom Tag Input */}
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {roleInfo.roleTags.map((t) => {
-                    const active = activeTag === t.id;
+                  {suggestedTags.slice(0, 7).map((t) => {
+                    const active =
+                      activeTagLabel.toLowerCase() === t.label.toLowerCase();
                     return (
                       <button
-                        key={t.id}
+                        key={t.label}
                         type="button"
-                        onClick={() => setSelectedTag(t.id)}
-                        className={`min-h-[40px] rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors duration-150 ${
+                        onClick={() => pickTagOption(t)}
+                        className={`min-h-[38px] rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors duration-150 ${
                           active
                             ? "bg-[var(--dr-ink)] text-[var(--dr-canvas)]"
-                            : "bg-[var(--dr-surface-tint)] text-[var(--dr-ink-secondary)]"
+                            : "bg-[var(--dr-surface-tint)] text-[var(--dr-ink-secondary)] hover:text-[var(--dr-ink)]"
                         }`}
                       >
                         {t.label}
                       </button>
                     );
                   })}
+
+                  {/* Show selected custom tag chip if outside top 7 */}
+                  {activeTagLabel &&
+                    !suggestedTags
+                      .slice(0, 7)
+                      .some(
+                        (t) =>
+                          t.label.toLowerCase() === activeTagLabel.toLowerCase()
+                      ) && (
+                      <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--dr-ink)] px-3.5 text-[0.8125rem] font-semibold text-[var(--dr-canvas)]">
+                        {activeTagLabel}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTagLabel("")}
+                          aria-label={`Remove tag ${activeTagLabel}`}
+                          className="opacity-75 hover:opacity-100"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={submitDrop}
-                  disabled={!title.trim()}
-                  className="dr-btn-primary inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-1.5 px-6 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-                >
-                  <Plus className="h-4 w-4" strokeWidth={2.25} />
-                  Post {roleInfo.noun}
-                </button>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  {/* Live Type-Ahead Tag Search / Custom Tag Creator */}
+                  <div className="relative min-w-0 flex-1 sm:max-w-[300px]">
+                    <input
+                      type="text"
+                      maxLength={26}
+                      value={tagQuery}
+                      onFocus={() => setTagMenuOpen(true)}
+                      onBlur={() => window.setTimeout(() => setTagMenuOpen(false), 140)}
+                      onChange={(e) => {
+                        setTagQuery(e.target.value);
+                        setTagMenuOpen(true);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && tagQuery.trim()) {
+                          e.preventDefault();
+                          const exact = filteredTagSuggestions.find(
+                            (o) => o.label.toLowerCase() === tagQuery.trim().toLowerCase()
+                          );
+                          if (exact) pickTagOption(exact);
+                          else commitCustomTag(tagQuery);
+                        } else if (e.key === "Escape") {
+                          setTagMenuOpen(false);
+                        }
+                      }}
+                      placeholder="Type or pick another tag..."
+                      aria-label="Search or add custom tag"
+                      className="min-h-[42px] w-full rounded-full border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-4 text-[0.875rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                    />
+                    <AnimatePresence>
+                      {tagMenuOpen &&
+                        (filteredTagSuggestions.length > 0 || tagQuery.trim()) && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.12 }}
+                            className="absolute left-0 right-0 z-30 mt-1.5 max-h-[220px] overflow-y-auto rounded-2xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-1.5 shadow-[var(--dr-shadow-frame)]"
+                          >
+                            {filteredTagSuggestions.map((opt) => (
+                              <button
+                                key={opt.label}
+                                type="button"
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  pickTagOption(opt);
+                                }}
+                                className="flex min-h-[38px] w-full items-center justify-between rounded-xl px-3 text-left text-[0.8125rem] font-medium text-[var(--dr-ink)] hover:bg-[var(--dr-surface-tint)]"
+                              >
+                                <span>{opt.label}</span>
+                                <span className="text-[0.72rem] text-[var(--dr-ink-muted)]">
+                                  {opt.id}
+                                </span>
+                              </button>
+                            ))}
+                            {tagQuery.trim() &&
+                              !suggestedTags.some(
+                                (o) =>
+                                  o.label.toLowerCase() ===
+                                  tagQuery.trim().toLowerCase()
+                              ) && (
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    commitCustomTag(tagQuery);
+                                  }}
+                                  className="mt-0.5 flex min-h-[40px] w-full items-center gap-1.5 rounded-xl border-t border-[var(--dr-border)] px-3 pt-1 text-left text-[0.8125rem] font-semibold text-[var(--dr-primary)] hover:bg-[var(--dr-primary-soft)]"
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                  Add tag &ldquo;{tagQuery.trim()}&rdquo;
+                                </button>
+                              )}
+                          </motion.div>
+                        )}
+                    </AnimatePresence>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={submitDrop}
+                    disabled={!title.trim()}
+                    className="dr-btn-primary inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-1.5 px-6 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2.25} />
+                    Post {roleInfo.noun}
+                  </button>
+                </div>
               </div>
 
               {/* Quiet Optional Expand for Photo / Summary / Full Story / Link */}
@@ -511,7 +693,7 @@ export default function AppFeedPage() {
               <AnimatePresence mode="popLayout">
                 {visibleFrames.slice(0, 6).map((frame) => {
                   const gallery = getFrameImages(frame);
-                  const displayTag = getRoleTagLabel(roleInfo, frame.discipline);
+                  const displayTag = getFrameTagDisplay(frame, roleInfo);
                   return (
                     <motion.article
                       layout

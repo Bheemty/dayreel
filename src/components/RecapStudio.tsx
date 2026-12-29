@@ -4,7 +4,11 @@ import { useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { Check, Download } from "lucide-react";
 import {
+  computeBestStreak,
   computeCurrentStreak,
+  getFrameImages,
+  getFrameTagDisplay,
+  getRoleProfile,
   updateRecap,
   useDayReelState,
   type DayReelState,
@@ -22,6 +26,9 @@ interface RecapPalette {
   primary: string;
   pulse: string;
   border: string;
+  glowA: string;
+  glowB: string;
+  dot: string;
 }
 
 const RECAP_PALETTES: RecapPalette[] = [
@@ -34,40 +41,52 @@ const RECAP_PALETTES: RecapPalette[] = [
     muted: "#5C6474",
     primary: "#1D4ED8",
     pulse: "#DC4F36",
-    border: "#DCD6C8",
+    border: "#D8D1C2",
+    glowA: "rgba(29, 78, 216, 0.14)",
+    glowB: "rgba(220, 79, 54, 0.10)",
+    dot: "rgba(20, 24, 32, 0.08)",
   },
   {
     key: "obsidian",
     label: "Matte Obsidian",
-    bg: "#101319",
-    surface: "#171B24",
+    bg: "#0F131A",
+    surface: "#181E28",
     ink: "#F1EFE9",
-    muted: "#939BAA",
-    primary: "#7FB0FF",
+    muted: "#95A0B2",
+    primary: "#80B2FF",
     pulse: "#F07963",
-    border: "#262C3A",
+    border: "#2A3242",
+    glowA: "rgba(128, 178, 255, 0.22)",
+    glowB: "rgba(240, 121, 99, 0.14)",
+    dot: "rgba(241, 239, 233, 0.075)",
   },
   {
     key: "cobalt",
     label: "Electric Cobalt",
-    bg: "#1D4ED8",
-    surface: "#1740B5",
+    bg: "#163FB0",
+    surface: "#103294",
     ink: "#F6F3EC",
-    muted: "#DCE6FA",
+    muted: "#CFDCF8",
     primary: "#F6F3EC",
-    pulse: "#F59A88",
-    border: "#4B74E3",
+    pulse: "#F7A18E",
+    border: "rgba(246, 243, 236, 0.24)",
+    glowA: "rgba(147, 197, 253, 0.26)",
+    glowB: "rgba(247, 161, 142, 0.16)",
+    dot: "rgba(246, 243, 236, 0.11)",
   },
   {
     key: "coral",
     label: "Signal Coral",
-    bg: "#DC4F36",
-    surface: "#C4422B",
+    bg: "#C9432B",
+    surface: "#B33822",
     ink: "#FCFBF7",
-    muted: "#FADBD4",
+    muted: "#F9D6CE",
     primary: "#FCFBF7",
     pulse: "#141820",
-    border: "#E67560",
+    border: "rgba(252, 251, 247, 0.24)",
+    glowA: "rgba(252, 231, 210, 0.22)",
+    glowB: "rgba(20, 24, 32, 0.16)",
+    dot: "rgba(252, 251, 247, 0.11)",
   },
 ];
 
@@ -88,8 +107,40 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.save();
+  drawRoundedRect(ctx, x, y, w, h, r);
+  ctx.clip();
+  const ratio = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / ratio;
+  const sh = h / ratio;
+  const sx = (img.naturalWidth - sw) / 2;
+  const sy = (img.naturalHeight - sh) / 2;
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 export function RecapStudio() {
   const state = useDayReelState();
+  const roleInfo = getRoleProfile(state, state.role);
   const reduce = useReducedMotion();
   const [downloaded, setDownloaded] = useState(false);
 
@@ -103,8 +154,8 @@ export function RecapStudio() {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawTiltY.set(nx * 10);
-    rawTiltX.set(-ny * 10);
+    rawTiltY.set(nx * 8);
+    rawTiltX.set(-ny * 8);
   };
 
   const handleCardLeave = () => {
@@ -115,9 +166,19 @@ export function RecapStudio() {
   const palette =
     RECAP_PALETTES.find((p) => p.key === state.recapTheme) ?? RECAP_PALETTES[0];
   const streak = computeCurrentStreak(state.streakDays);
+  const bestStreak = computeBestStreak(state.streakDays);
   const lastSeven = state.streakDays.slice(-7);
   const weekDone = lastSeven.filter(Boolean).length;
+  const goalPct = Math.min(1, weekDone / Math.max(1, state.weeklyGoal));
   const recentFrames = state.frames.slice(0, 3);
+  const previewPhotos = state.frames
+    .map((f) => getFrameImages(f)[0])
+    .filter((src): src is string => Boolean(src))
+    .slice(0, 3);
+
+  const ringR = 26;
+  const ringCirc = 2 * Math.PI * ringR;
+  const ringDash = ringCirc * (1 - goalPct);
 
   const handleDownload = async () => {
     const W = 1080;
@@ -130,57 +191,110 @@ export function RecapStudio() {
 
     await document.fonts?.ready;
 
-    // Background
+    // 1. Base Canvas + Soft Architectural Radial Glows
     ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle outer inset border
+    const g1 = ctx.createRadialGradient(W * 0.88, H * 0.14, 20, W * 0.88, H * 0.14, 560);
+    g1.addColorStop(0, palette.glowA);
+    g1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W * 0.14, H * 0.86, 20, W * 0.14, H * 0.86, 480);
+    g2.addColorStop(0, palette.glowB);
+    g2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle dot matrix texture
+    ctx.fillStyle = palette.dot;
+    for (let x = 76; x < W - 60; x += 36) {
+      for (let y = 76; y < H - 60; y += 36) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Outer hairline editorial frame + corner registration ticks
     ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 3;
-    drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 42);
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 44);
     ctx.stroke();
 
-    // Exact DayReel floating abstract mark (top-left)
-    const mx = 108;
+    ctx.strokeStyle = palette.primary;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2;
+    const tick = 16;
+    const corners: [number, number, number, number][] = [
+      [88, 88, 1, 1],
+      [W - 88, 88, -1, 1],
+      [88, H - 88, 1, -1],
+      [W - 88, H - 88, -1, -1],
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * tick);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * tick, cy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2. Editorial Masthead
+    const mx = 104;
     const my = 114;
     ctx.fillStyle = palette.primary;
     ctx.globalAlpha = 0.34;
-    drawRoundedRect(ctx, mx, my + 48, 48, 17, 8.5);
+    drawRoundedRect(ctx, mx, my + 40, 40, 14, 7);
     ctx.fill();
-    ctx.globalAlpha = 0.7;
-    drawRoundedRect(ctx, mx + 12, my + 24, 58, 17, 8.5);
+    ctx.globalAlpha = 0.72;
+    drawRoundedRect(ctx, mx + 10, my + 20, 48, 14, 7);
     ctx.fill();
     ctx.globalAlpha = 1;
-    drawRoundedRect(ctx, mx + 2, my, 46, 17, 8.5);
+    drawRoundedRect(ctx, mx + 2, my, 38, 14, 7);
     ctx.fill();
     ctx.fillStyle = palette.pulse;
     ctx.beginPath();
-    ctx.arc(mx + 65, my + 8.5, 10.5, 0, Math.PI * 2);
+    ctx.arc(mx + 54, my + 7, 8.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Wordmark beside mark
     ctx.fillStyle = palette.ink;
-    ctx.font = `800 38px "Bricolage Grotesque", system-ui, sans-serif`;
+    ctx.font = `800 36px "Bricolage Grotesque", system-ui, sans-serif`;
     ctx.textBaseline = "middle";
-    ctx.fillText("DayReel", mx + 98, my + 33);
+    ctx.fillText("DayReel", mx + 82, my + 27);
 
-    // Handle top-right
-    ctx.fillStyle = palette.muted;
-    ctx.font = `500 28px "Roboto Mono", ui-monospace, monospace`;
-    ctx.textAlign = "right";
-    ctx.fillText(`@${state.handle || "taye"}`, W - 108, my + 33);
+    // Role pill on top right
+    const badgeText = roleInfo.label.toUpperCase();
+    ctx.font = `600 18px "Roboto Mono", ui-monospace, monospace`;
+    const bw = ctx.measureText(badgeText).width + 36;
+    drawRoundedRect(ctx, W - 104 - bw, my + 6, bw, 42, 21);
+    ctx.fillStyle = palette.surface;
+    ctx.fill();
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = palette.primary;
+    ctx.textAlign = "center";
+    ctx.fillText(badgeText, W - 104 - bw / 2, my + 28);
     ctx.textAlign = "left";
 
-    // Headline in italic Instrument Serif (wrapped manually)
+    // Subtle eyebrow
+    ctx.fillStyle = palette.muted;
+    ctx.font = `500 20px "Roboto Mono", ui-monospace, monospace`;
+    ctx.fillText(`WEEKLY PROOF  ·  @${state.handle || "taye"}`, 104, 218);
+
+    // 3. Sculptural Italic Headline
     ctx.fillStyle = palette.ink;
-    ctx.font = `italic 400 108px "Instrument Serif", Georgia, serif`;
+    ctx.font = `italic 400 100px "Instrument Serif", Georgia, serif`;
     ctx.textBaseline = "top";
-    const words = (state.recapTitle || "A quiet week of steady craft.").split(/\s+/);
+    const words = (state.recapTitle || roleInfo.recapLine).split(/\s+/);
     const lines: string[] = [];
     let current = "";
     for (const word of words) {
       const test = current ? `${current} ${word}` : word;
-      if (ctx.measureText(test).width > W - 216 && current) {
+      if (ctx.measureText(test).width > W - 208 && current) {
         lines.push(current);
         current = word;
       } else {
@@ -188,70 +302,130 @@ export function RecapStudio() {
       }
     }
     if (current) lines.push(current);
-    lines.slice(0, 3).forEach((line, idx) => {
-      ctx.fillText(line, 108, 250 + idx * 116);
+    lines.slice(0, 2).forEach((line, idx) => {
+      ctx.fillText(line, 104, 248 + idx * 104);
     });
 
-    // Big streak readout
-    ctx.fillStyle = palette.primary;
-    ctx.font = `600 164px "Roboto Mono", ui-monospace, monospace`;
-    ctx.fillText(`${streak}`, 108, 635);
-    ctx.fillStyle = palette.muted;
-    ctx.font = `500 30px "DM Sans", system-ui, sans-serif`;
-    ctx.fillText("day streak active", 112, 816);
+    // 4. Sculpted Stat Band (Ring + Streak + Best + Week)
+    const bandY = 482;
+    drawRoundedRect(ctx, 104, bandY, W - 208, 178, 30);
+    ctx.fillStyle = palette.surface;
+    ctx.fill();
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
-    // Seven-day pill stamps
-    const pillStart = 108;
-    const pillY = 898;
-    const gap = 18;
-    const pw = (W - 216 - gap * 6) / 7;
-    const labels = ["M", "T", "W", "T", "F", "S", "S"];
+    // Completion Ring
+    const rcx = 192;
+    const rcy = bandY + 89;
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, 46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = palette.primary;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(rcx, rcy, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * goalPct);
+    ctx.stroke();
+    ctx.fillStyle = palette.ink;
+    ctx.font = `600 24px "Roboto Mono", ui-monospace, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${weekDone}/${state.weeklyGoal}`, rcx, rcy);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    const statCols = [
+      { x: 286, value: `${streak}d`, label: "ACTIVE STREAK", color: palette.primary },
+      { x: 540, value: `${bestStreak}d`, label: "BEST RUN", color: palette.ink },
+      { x: 758, value: `${state.frames.length}`, label: "TOTAL LOGS", color: palette.ink },
+    ];
+    for (const s of statCols) {
+      ctx.fillStyle = s.color;
+      ctx.font = `600 66px "Roboto Mono", ui-monospace, monospace`;
+      ctx.fillText(s.value, s.x, bandY + 38);
+      ctx.fillStyle = palette.muted;
+      ctx.font = `500 18px "Roboto Mono", ui-monospace, monospace`;
+      ctx.fillText(s.label, s.x + 2, bandY + 120);
+    }
+
+    // 5. Visual Photo Strip (pulls real logged frame images!)
+    const loadedImgs = (await Promise.all(previewPhotos.map(loadImage))).filter(
+      (i): i is HTMLImageElement => Boolean(i)
+    );
+    const stripY = 696;
+    if (loadedImgs.length > 0) {
+      const gap = 18;
+      const cw = (W - 208 - gap * (loadedImgs.length - 1)) / loadedImgs.length;
+      loadedImgs.forEach((img, idx) => {
+        drawImageCover(ctx, img, 104 + idx * (cw + gap), stripY, cw, 206, 22);
+      });
+    }
+
+    // 6. 7-Day Cadence Strip
+    const cadY = loadedImgs.length > 0 ? 934 : 716;
+    const dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
+    const pGap = 16;
+    const pw = (W - 208 - pGap * 6) / 7;
     lastSeven.forEach((done, i) => {
-      const px = pillStart + i * (pw + gap);
-      drawRoundedRect(ctx, px, pillY, pw, 84, 22);
+      const px = 104 + i * (pw + pGap);
+      drawRoundedRect(ctx, px, cadY, pw, 72, 20);
       ctx.fillStyle = done ? palette.primary : palette.surface;
       ctx.fill();
       if (!done) {
         ctx.strokeStyle = palette.border;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
       ctx.fillStyle = done ? palette.bg : palette.muted;
-      ctx.font = `600 28px "Roboto Mono", ui-monospace, monospace`;
+      ctx.font = `600 22px "Roboto Mono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(labels[i], px + pw / 2, pillY + 42);
+      ctx.fillText(dayLabels[i], px + pw / 2, cadY + 36);
     });
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
 
-    // Recent frame list lines
+    // 7. Recent Log Highlights with Role Tag Pills
+    const listY = cadY + 102;
     ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(108, 1028);
-    ctx.lineTo(W - 108, 1028);
+    ctx.moveTo(104, listY - 14);
+    ctx.lineTo(W - 104, listY - 14);
     ctx.stroke();
 
     recentFrames.forEach((f, idx) => {
-      const ly = 1054 + idx * 52;
-      ctx.fillStyle = palette.muted;
-      ctx.font = `500 24px "Roboto Mono", ui-monospace, monospace`;
-      ctx.fillText(`D${f.dayNumber}`, 108, ly);
+      const ly = listY + idx * 54;
+      const tLabel = getFrameTagDisplay(f, roleInfo);
+      ctx.font = `600 18px "Roboto Mono", ui-monospace, monospace`;
+      const tw = Math.min(180, ctx.measureText(tLabel).width + 28);
+      drawRoundedRect(ctx, 104, ly, tw, 36, 18);
+      ctx.fillStyle = palette.surface;
+      ctx.fill();
+      ctx.strokeStyle = palette.border;
+      ctx.stroke();
+      ctx.fillStyle = palette.primary;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tLabel.slice(0, 14), 104 + tw / 2, ly + 19);
+
+      ctx.textAlign = "left";
       ctx.fillStyle = palette.ink;
-      ctx.font = `500 26px "DM Sans", system-ui, sans-serif`;
-      const trimmed = f.title.length > 42 ? `${f.title.slice(0, 40)}...` : f.title;
-      ctx.fillText(trimmed, 198, ly - 1);
+      ctx.font = `500 25px "DM Sans", system-ui, sans-serif`;
+      const trimmed = f.title.length > 40 ? `${f.title.slice(0, 38)}...` : f.title;
+      ctx.fillText(trimmed, 104 + tw + 22, ly + 19);
     });
 
-    // Footer bar
+    // 8. Quiet Editorial Colophon
     ctx.fillStyle = palette.muted;
-    ctx.font = `500 24px "DM Sans", system-ui, sans-serif`;
-    ctx.fillText(`${weekDone} of 7 days logged this week`, 108, H - 118);
+    ctx.font = `500 20px "Roboto Mono", ui-monospace, monospace`;
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${weekDone} OF 7 DAYS LOGGED`, 104, H - 108);
     if (state.showWatermark) {
       ctx.textAlign = "right";
-      ctx.font = `500 24px "Roboto Mono", ui-monospace, monospace`;
-      ctx.fillText("dayreel.app", W - 108, H - 118);
+      ctx.fillText("dayreel.app  ·  built daily", W - 104, H - 108);
     }
 
     const link = document.createElement("a");
@@ -275,13 +449,13 @@ export function RecapStudio() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.48, ease: [0.23, 1, 0.32, 1] }}
-          className="flex flex-col lg:col-span-6"
+          className="flex flex-col lg:col-span-5"
         >
           <h2 className="font-display text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--dr-ink)]">
-            Friday recap, ready to share
+            Friday recap, designed like a poster
           </h2>
           <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
-            Every week turns into a clean 1080 by 1350 story PNG built from your real drops. Pick a palette, edit the line, and download it straight from the browser.
+            Your streak, role badge, recent screenshots, and top logs compose automatically into a crisp 1080×1350 story PNG you&apos;ll actually want to share.
           </p>
 
           <div className="mt-8 space-y-6">
@@ -325,9 +499,9 @@ export function RecapStudio() {
 
             <div>
               <span className="mb-2.5 block text-[0.875rem] font-medium text-[var(--dr-ink)]">
-                Card palette
+                Poster palette
               </span>
-              <div className="grid grid-cols-2 gap-2.5 sm:max-w-[440px]">
+              <div className="grid grid-cols-2 gap-2.5">
                 {RECAP_PALETTES.map((p) => {
                   const active = p.key === state.recapTheme;
                   return (
@@ -336,7 +510,7 @@ export function RecapStudio() {
                       type="button"
                       onClick={() => updateRecap({ recapTheme: p.key })}
                       aria-pressed={active}
-                      className={`relative inline-flex min-h-[46px] items-center gap-2 rounded-full border px-4 py-2.5 text-[0.875rem] font-medium transition-[transform,border-color] duration-150 active:scale-95 ${
+                      className={`relative inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-[0.8125rem] font-medium transition-[transform,border-color] duration-150 active:scale-95 sm:justify-start sm:gap-2 sm:px-4 sm:py-2.5 sm:text-[0.875rem] ${
                         active
                           ? "border-[var(--dr-ink)] text-[var(--dr-ink)]"
                           : "border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)]"
@@ -351,10 +525,10 @@ export function RecapStudio() {
                       )}
                       <span
                         aria-hidden="true"
-                        className="relative z-10 h-3.5 w-3.5 rounded-full border border-black/15"
+                        className="relative z-10 h-3 w-3 shrink-0 rounded-full border border-black/15 sm:h-3.5 sm:w-3.5"
                         style={{ backgroundColor: p.bg }}
                       />
-                      <span className="relative z-10">{p.label}</span>
+                      <span className="relative z-10 whitespace-nowrap">{p.label}</span>
                     </button>
                   );
                 })}
@@ -380,7 +554,7 @@ export function RecapStudio() {
                 {downloaded ? (
                   <>
                     <Check className="h-4 w-4" strokeWidth={2.25} />
-                    PNG downloaded
+                    Poster PNG downloaded
                   </>
                 ) : (
                   <>
@@ -393,7 +567,7 @@ export function RecapStudio() {
           </div>
         </motion.div>
 
-        {/* Right — Live 4:5 Story Card Preview with Cursor-Spring Tilt */}
+        {/* Right — Editorial Contact-Sheet Poster Card Preview */}
         <motion.div
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -401,8 +575,8 @@ export function RecapStudio() {
           transition={{ duration: 0.54, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
           onPointerMove={handleCardMove}
           onPointerLeave={handleCardLeave}
-          style={{ perspective: 1000 }}
-          className="flex justify-center lg:col-span-6 lg:justify-end"
+          style={{ perspective: 1100 }}
+          className="flex justify-center lg:col-span-7 lg:justify-end"
         >
           <motion.div
             layout
@@ -412,47 +586,127 @@ export function RecapStudio() {
               backgroundColor: palette.bg,
               color: palette.ink,
               borderColor: palette.border,
+              backgroundImage: `radial-gradient(circle at 88% 12%, ${palette.glowA} 0%, transparent 48%), radial-gradient(circle at 12% 88%, ${palette.glowB} 0%, transparent 46%), radial-gradient(${palette.dot} 1px, transparent 1px)`,
+              backgroundSize: "100% 100%, 100% 100%, 16px 16px",
             }}
-            className="flex aspect-[4/5] w-full max-w-[430px] flex-col justify-between rounded-[28px] border p-7 shadow-[var(--dr-shadow-frame)] transition-[background-color,color,border-color] duration-250 will-change-transform sm:p-9"
+            className="relative flex aspect-[4/5] w-full max-w-[490px] flex-col justify-between overflow-hidden rounded-[30px] border p-6 shadow-[var(--dr-shadow-frame)] transition-[background-color,color,border-color] duration-250 will-change-transform sm:p-8"
           >
+            {/* Subtle Contact-Sheet Corner Registration Marks */}
+            <span aria-hidden="true" style={{ borderColor: palette.primary }} className="pointer-events-none absolute left-4 top-4 h-3 w-3 border-l-2 border-t-2 opacity-50" />
+            <span aria-hidden="true" style={{ borderColor: palette.primary }} className="pointer-events-none absolute right-4 top-4 h-3 w-3 border-r-2 border-t-2 opacity-50" />
+            <span aria-hidden="true" style={{ borderColor: palette.primary }} className="pointer-events-none absolute bottom-4 left-4 h-3 w-3 border-b-2 border-l-2 opacity-50" />
+            <span aria-hidden="true" style={{ borderColor: palette.primary }} className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b-2 border-r-2 opacity-50" />
+
             <div>
+              {/* Masthead */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <svg width="26" height="26" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <div className="flex items-center gap-2">
+                  <svg width="24" height="24" viewBox="0 0 120 120" fill="none" aria-hidden="true">
                     <rect x="24" y="72" width="46" height="16" rx="8" fill={palette.primary} opacity="0.34" />
-                    <rect x="34" y="50" width="54" height="16" rx="8" fill={palette.primary} opacity="0.7" />
+                    <rect x="34" y="50" width="54" height="16" rx="8" fill={palette.primary} opacity="0.72" />
                     <rect x="26" y="28" width="44" height="16" rx="8" fill={palette.primary} />
                     <circle cx="86" cy="36" r="10" fill={palette.pulse} />
                   </svg>
-                  <span className="font-display text-[1.0625rem] font-extrabold tracking-[-0.03em]">
+                  <span className="font-display text-[1rem] font-extrabold tracking-[-0.03em]">
                     DayReel
                   </span>
                 </div>
                 <span
-                  style={{ color: palette.muted }}
-                  className="font-mono-num text-[0.8125rem]"
+                  style={{
+                    backgroundColor: palette.surface,
+                    borderColor: palette.border,
+                    color: palette.primary,
+                  }}
+                  className="font-mono-num max-w-[54%] truncate rounded-full border px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.06em]"
                 >
-                  @{state.handle || "taye"}
+                  {roleInfo.label}
                 </span>
               </div>
 
-              <p className="font-editorial mt-7 text-[clamp(2rem,4vw,2.7rem)] italic leading-[1.04]">
-                {state.recapTitle || "A quiet week of steady craft."}
+              <div
+                style={{ color: palette.muted }}
+                className="font-mono-num mt-4 text-[0.6875rem] uppercase tracking-[0.09em]"
+              >
+                Weekly proof · @{state.handle || "taye"}
+              </div>
+
+              <p className="font-editorial mt-2 line-clamp-2 text-[clamp(1.85rem,3.6vw,2.75rem)] italic leading-[1.02]">
+                {state.recapTitle || roleInfo.recapLine}
               </p>
 
-              <div className="mt-7 flex items-baseline gap-3">
-                <span
-                  style={{ color: palette.primary }}
-                  className="font-mono-num text-[3.75rem] font-semibold leading-none tracking-[-0.05em]"
-                >
-                  {streak}
-                </span>
-                <span style={{ color: palette.muted }} className="text-[0.9375rem]">
-                  day streak active
-                </span>
+              {/* Sculpted Stat Strip with Mini Completion Ring */}
+              <div
+                style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+                className="mt-4 flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 sm:px-4"
+              >
+                <div className="relative h-[56px] w-[56px] shrink-0">
+                  <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90" aria-hidden="true">
+                    <circle cx="32" cy="32" r={ringR} fill="none" stroke={palette.border} strokeWidth="6" />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r={ringR}
+                      fill="none"
+                      stroke={palette.primary}
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCirc}
+                      strokeDashoffset={ringDash}
+                    />
+                  </svg>
+                  <span className="font-mono-num absolute inset-0 flex items-center justify-center text-[0.7rem] font-semibold">
+                    {weekDone}/{state.weeklyGoal}
+                  </span>
+                </div>
+
+                <div className="grid flex-1 grid-cols-3 gap-2 text-left">
+                  <div>
+                    <div
+                      style={{ color: palette.primary }}
+                      className="font-mono-num text-[1.25rem] font-semibold leading-none sm:text-[1.45rem]"
+                    >
+                      {streak}d
+                    </div>
+                    <div style={{ color: palette.muted }} className="font-mono-num mt-1 text-[0.6rem] uppercase tracking-[0.06em]">
+                      Streak
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono-num text-[1.25rem] font-semibold leading-none sm:text-[1.45rem]">
+                      {bestStreak}d
+                    </div>
+                    <div style={{ color: palette.muted }} className="font-mono-num mt-1 text-[0.6rem] uppercase tracking-[0.06em]">
+                      Best
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono-num text-[1.25rem] font-semibold leading-none sm:text-[1.45rem]">
+                      {state.frames.length}
+                    </div>
+                    <div style={{ color: palette.muted }} className="font-mono-num mt-1 text-[0.6rem] uppercase tracking-[0.06em]">
+                      Logs
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-7 gap-2">
+              {/* Visual Photo Collage from Real Logged Frames */}
+              {previewPhotos.length > 0 && (
+                <div className="mt-3.5 grid grid-cols-3 gap-2">
+                  {previewPhotos.map((src, i) => (
+                    <div
+                      key={`${src}-${i}`}
+                      style={{ borderColor: palette.border }}
+                      className="aspect-[4/3] overflow-hidden rounded-xl border"
+                    >
+                      <img src={src} alt="" className="h-full w-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Crisp 7-Day Cadence Strip */}
+              <div className="mt-3.5 grid grid-cols-7 gap-1.5">
                 {["M", "T", "W", "T", "F", "S", "S"].map((label, i) => {
                   const done = lastSeven[i];
                   return (
@@ -463,7 +717,7 @@ export function RecapStudio() {
                         color: done ? palette.bg : palette.muted,
                         borderColor: done ? palette.primary : palette.border,
                       }}
-                      className="font-mono-num flex aspect-square items-center justify-center rounded-lg border text-[0.75rem] font-semibold"
+                      className="font-mono-num flex h-9 items-center justify-center rounded-xl border text-[0.7rem] font-semibold"
                     >
                       {label}
                     </div>
@@ -472,26 +726,32 @@ export function RecapStudio() {
               </div>
             </div>
 
-            <div style={{ borderColor: palette.border }} className="border-t pt-4">
-              <div className="space-y-1.5 text-[0.8125rem]">
+            {/* Bottom Highlights + Colophon */}
+            <div style={{ borderColor: palette.border }} className="mt-3 border-t pt-3">
+              <div className="space-y-1.5 text-[0.78rem]">
                 {recentFrames.map((f) => (
-                  <div key={f.id} className="flex items-baseline gap-3 truncate">
-                    <span style={{ color: palette.muted }} className="font-mono-num shrink-0">
-                      D{f.dayNumber}
+                  <div key={f.id} className="flex items-center gap-2 truncate">
+                    <span
+                      style={{
+                        backgroundColor: palette.surface,
+                        borderColor: palette.border,
+                        color: palette.primary,
+                      }}
+                      className="font-mono-num shrink-0 rounded-full border px-2 py-0.5 text-[0.65rem] font-semibold"
+                    >
+                      {getFrameTagDisplay(f, roleInfo)}
                     </span>
-                    <span className="truncate">{f.title}</span>
+                    <span className="truncate font-medium">{f.title}</span>
                   </div>
                 ))}
               </div>
 
               <div
                 style={{ color: palette.muted }}
-                className="mt-4 flex items-center justify-between text-[0.75rem]"
+                className="font-mono-num mt-3 flex items-center justify-between text-[0.65rem] uppercase tracking-[0.06em]"
               >
                 <span>{weekDone} of 7 days logged</span>
-                {state.showWatermark && (
-                  <span className="font-mono-num">dayreel.app</span>
-                )}
+                {state.showWatermark && <span>dayreel.app · built daily</span>}
               </div>
             </div>
           </motion.div>

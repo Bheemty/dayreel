@@ -4,14 +4,20 @@ import { useState } from "react";
 import { Check, Link2, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
+import { RoleCombobox } from "@/components/RoleCombobox";
 import {
   addCircleMember,
+  getAllRoles,
   removeCircleMember,
   useDayReelState,
 } from "@/lib/dayreel-store";
 
 export default function CirclePage() {
   const state = useDayReelState();
+  const roleOptions = getAllRoles(state).map((r) => ({
+    value: r.label,
+    category: r.isCustom ? "Custom" : r.category,
+  }));
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [role, setRole] = useState("");
@@ -198,19 +204,15 @@ export default function CirclePage() {
                 className="font-mono-num min-h-[48px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 focus:border-[var(--dr-primary)] focus:outline-none"
               />
             </div>
-            <div>
-              <label htmlFor="cm-role" className="mb-1.5 block text-[0.875rem] font-medium">
-                Role (optional)
-              </label>
-              <input
-                id="cm-role"
-                type="text"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                placeholder="Developer, Designer, Analyst..."
-                className="min-h-[48px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 focus:border-[var(--dr-primary)] focus:outline-none"
-              />
-            </div>
+            <RoleCombobox
+              id="cm-role"
+              label="Role"
+              value={role}
+              onChange={setRole}
+              options={roleOptions}
+              placeholder="Search or type any role..."
+              helperText="Pick a suggestion or type any custom role."
+            />
 
             {error && (
               <p

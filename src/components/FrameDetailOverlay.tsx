@@ -21,8 +21,11 @@ import {
   deleteFrameNote,
   getFrameImages,
   getFrameNotes,
+  getFrameTagDisplay,
+  getRoleProfile,
   QUICK_NOTE_PRESETS,
   togglePulse,
+  useDayReelState,
   type ReelFrame,
 } from "@/lib/dayreel-store";
 
@@ -37,6 +40,8 @@ export function FrameDetailOverlay({
   onClose: () => void;
   onSelectFrame: (next: ReelFrame) => void;
 }) {
+  const state = useDayReelState();
+  const roleInfo = getRoleProfile(state, state.role);
   const reduce = useReducedMotion();
   const [imageIndex, setImageIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -181,7 +186,7 @@ export function FrameDetailOverlay({
 
               <div className="hidden items-center gap-3 text-[0.875rem] sm:flex">
                 <span className="font-semibold text-[var(--dr-primary)]">
-                  {frame.discipline}
+                  {getFrameTagDisplay(frame, roleInfo)}
                 </span>
                 <span className="font-mono-num text-[var(--dr-ink-muted)]">
                   Day {frame.dayNumber}
@@ -231,7 +236,7 @@ export function FrameDetailOverlay({
               {/* Mobile Meta */}
               <div className="mb-3 flex flex-wrap items-center gap-3 text-[0.8125rem] sm:hidden">
                 <span className="font-semibold text-[var(--dr-primary)]">
-                  {frame.discipline}
+                  {getFrameTagDisplay(frame, roleInfo)}
                 </span>
                 <span className="font-mono-num text-[var(--dr-ink-muted)]">
                   Day {frame.dayNumber}

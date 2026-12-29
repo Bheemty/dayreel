@@ -10,15 +10,16 @@ import {
   ALL_DISCIPLINES,
   deleteFrame,
   getFrameImages,
+  getFrameTagDisplay,
+  getRoleProfile,
   getRoleTagLabel,
-  ROLE_MAP,
   useDayReelState,
   type Discipline,
 } from "@/lib/dayreel-store";
 
 export default function LibraryPage() {
   const state = useDayReelState();
-  const roleInfo = ROLE_MAP[state.role] ?? ROLE_MAP.designer;
+  const roleInfo = getRoleProfile(state, state.role);
 
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"all" | "photos" | "notes">("all");
@@ -34,7 +35,8 @@ export default function LibraryPage() {
       return (
         f.title.toLowerCase().includes(q) ||
         f.note.toLowerCase().includes(q) ||
-        f.discipline.toLowerCase().includes(q)
+        f.discipline.toLowerCase().includes(q) ||
+        (f.tagLabel && f.tagLabel.toLowerCase().includes(q))
       );
     }
     return true;
@@ -196,7 +198,7 @@ export default function LibraryPage() {
                 <div className="flex items-center justify-between gap-2 p-4">
                   <div className="min-w-0">
                     <div className="text-[0.75rem] font-semibold text-[var(--dr-primary)]">
-                      {frame.discipline}
+                      {getFrameTagDisplay(frame, roleInfo)}
                     </div>
                     <h2 className="font-display truncate text-[0.96875rem] font-bold">
                       {frame.title}
