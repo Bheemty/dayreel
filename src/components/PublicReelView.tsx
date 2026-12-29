@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Check, Link2, Sparkles } from "lucide-react";
+import { Check, Link2, MessageSquare, Sparkles } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { FrameDetailOverlay } from "@/components/FrameDetailOverlay";
 import {
   computeCurrentStreak,
   DISCIPLINES,
   getFrameImages,
+  getFrameNotes,
   markSharedLink,
   togglePulse,
   useDayReelState,
@@ -209,19 +210,30 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
                   </div>
                   <div className="flex items-center justify-between border-t border-[var(--dr-border)] pt-3 text-[0.8125rem]">
                     <span className="text-[var(--dr-ink-muted)]">{frame.timestamp}</span>
-                    <button
-                      type="button"
-                      onClick={() => togglePulse(frame.id)}
-                      aria-pressed={frame.pulsedByMe}
-                      className={`inline-flex min-h-[44px] min-w-[52px] items-center justify-center gap-1.5 rounded-full border px-3.5 font-medium ${
-                        frame.pulsedByMe
-                          ? "border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] text-[var(--dr-pulse-text)]"
-                          : "border-[var(--dr-border)] text-[var(--dr-ink-secondary)]"
-                      }`}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span className="font-mono-num">{frame.pulses}</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(frame.id)}
+                        aria-label={`Open ${getFrameNotes(frame).length} notes for ${frame.title}`}
+                        className="inline-flex min-h-[44px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-[var(--dr-border)] px-3 text-[var(--dr-ink-secondary)] hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span className="font-mono-num">{getFrameNotes(frame).length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => togglePulse(frame.id)}
+                        aria-pressed={frame.pulsedByMe}
+                        className={`inline-flex min-h-[44px] min-w-[52px] items-center justify-center gap-1.5 rounded-full border px-3.5 font-medium ${
+                          frame.pulsedByMe
+                            ? "border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] text-[var(--dr-pulse-text)]"
+                            : "border-[var(--dr-border)] text-[var(--dr-ink-secondary)]"
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span className="font-mono-num">{frame.pulses}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>

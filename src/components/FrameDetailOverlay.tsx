@@ -10,12 +10,18 @@ import {
   ChevronRight,
   ExternalLink,
   Link2,
+  MessageSquare,
+  Send,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import {
+  addFrameNote,
   deleteFrame,
+  deleteFrameNote,
   getFrameImages,
+  getFrameNotes,
+  QUICK_NOTE_PRESETS,
   togglePulse,
   type ReelFrame,
 } from "@/lib/dayreel-store";
@@ -34,8 +40,11 @@ export function FrameDetailOverlay({
   const reduce = useReducedMotion();
   const [imageIndex, setImageIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteError, setNoteError] = useState<string | null>(null);
 
   const images = frame ? getFrameImages(frame) : [];
+  const notes = frame ? getFrameNotes(frame) : [];
   const safeImgIndex = images.length > 0 ? imageIndex % images.length : 0;
 
   const currentIdx = frame ? allFrames.findIndex((f) => f.id === frame.id) : -1;
@@ -112,7 +121,21 @@ export function FrameDetailOverlay({
 
   const handleSelectAdjacent = (target: ReelFrame) => {
     setImageIndex(0);
+    setNoteDraft("");
+    setNoteError(null);
     onSelectFrame(target);
+  };
+
+  const handlePostNote = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!frame) return;
+    const res = addFrameNote(frame.id, noteDraft);
+    if (!res.ok) {
+      setNoteError(res.error ?? "Write a short note before posting.");
+      return;
+    }
+    setNoteDraft("");
+    setNoteError(null);
   };
 
   const bodyParagraphs = (frame?.body || "")
@@ -358,6 +381,141 @@ export function FrameDetailOverlay({
                   )}
                 </section>
               )}
+
+              {/* Calm Constructive Notes (Comments) Section */}
+              <section
+                id="frame-notes"
+                aria-label="Notes on this frame"
+                className="mt-10 border-t border-[var(--dr-border)] pt-8"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display flex items-center gap-2 text-[1.25rem] font-bold text-[var(--dr-ink)]">
+                    <MessageSquare className="h-5 w-5 text-[var(--dr-primary)]" strokeWidth={2} />
+                    <span>Notes</span>
+                    <span className="font-mono-num text-[0.9375rem] font-medium text-[var(--dr-ink-muted)]">
+                      ({notes.length})
+                    </span>
+                  </h3>
+                  <span className="text-[0.8125rem] text-[var(--dr-ink-muted)]">
+                    Short constructive thoughts · saved locally
+                  </span>
+                </div>
+
+                {/* One-tap encouragement presets */}
+                <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Quick note presets">
+                  {QUICK_NOTE_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setNoteDraft((prev) =>
+                          prev.trim() ? `${prev.trim()} — ${preset}` : preset
+                        );
+                        if (noteError) setNoteError(null);
+                      }}
+                      className="inline-flex min-h-[38px] items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-3.5 text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)] transition-colors duration-150 hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Compose Note Form */}
+                <form onSubmit={handlePostNote} className="mt-4 space-y-3">
+                  <label htmlFor="frame-note-input" className="sr-only">
+                    Leave a short note on this frame
+                  </label>
+                  <textarea
+                    id="frame-note-input"
+                    rows={2}
+                    maxLength={280}
+                    value={noteDraft}
+                    onChange={(e) => {
+                      setNoteDraft(e.target.value);
+                      if (noteError) setNoteError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                        e.preventDefault();
+                        handlePostNote();
+                      }
+                    }}
+                    placeholder="Leave a quick thought, critique, or encouragement..."
+                    className="w-full resize-none rounded-2xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 py-3 text-[0.9375rem] leading-[1.5] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                  />
+                  {noteError && (
+                    <p role="alert" className="text-[0.8125rem] font-medium text-[var(--dr-pulse-text)]">
+                      {noteError}
+                    </p>
+                  )}
+                  <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="font-mono-num text-right text-[0.75rem] text-[var(--dr-ink-muted)] sm:text-left">
+                      {noteDraft.length} / 280
+                    </span>
+                    <button
+                      type="submit"
+                      disabled={!noteDraft.trim()}
+                      className="dr-btn-primary inline-flex min-h-[46px] w-full items-center justify-center gap-2 px-6 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                    >
+                      <Send className="h-4 w-4" strokeWidth={2} />
+                      Post note
+                    </button>
+                  </div>
+                </form>
+
+                {/* Chronological Hairline Notes List (no vanity comment-likes) */}
+                {notes.length === 0 ? (
+                  <p className="mt-6 border-t border-[var(--dr-border)] pt-5 text-[0.9375rem] text-[var(--dr-ink-muted)]">
+                    No notes yet. Leave a quick thought or encouragement.
+                  </p>
+                ) : (
+                  <ul className="mt-6 divide-y divide-[var(--dr-border)] border-t border-[var(--dr-border)]">
+                    {notes.map((n) => {
+                      const initials = (n.authorName || "D")
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((p) => p[0]?.toUpperCase() ?? "")
+                        .join("");
+                      return (
+                        <li
+                          key={n.id}
+                          className="flex items-start justify-between gap-3 py-4"
+                        >
+                          <div className="flex min-w-0 items-start gap-3">
+                            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-primary-soft)] font-display text-[0.75rem] font-extrabold text-[var(--dr-primary)]">
+                              {initials}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[0.8125rem]">
+                                <span className="font-semibold text-[var(--dr-ink)]">
+                                  {n.authorName}
+                                </span>
+                                <span className="font-mono-num text-[var(--dr-ink-muted)]">
+                                  @{n.authorHandle}
+                                </span>
+                                <span className="text-[var(--dr-ink-muted)]">
+                                  · {n.timestamp}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+                                {n.text}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => deleteFrameNote(frame.id, n.id)}
+                            aria-label={`Delete note from ${n.authorName}`}
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--dr-ink-muted)] transition-colors duration-150 hover:bg-[var(--dr-pulse-soft)] hover:text-[var(--dr-pulse-text)]"
+                          >
+                            <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
 
               {frame.isUserCreated && (
                 <div className="mt-8 border-t border-[var(--dr-border)] pt-6">

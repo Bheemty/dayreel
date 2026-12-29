@@ -129,6 +129,22 @@ export const ROLE_MAP: Record<UserRoleId, RoleProfile> = ROLE_PROFILES.reduce(
   {} as Record<UserRoleId, RoleProfile>
 );
 
+export interface ReelNote {
+  id: string;
+  authorName: string;
+  authorHandle: string;
+  text: string;
+  timestamp: string;
+  isMine?: boolean;
+}
+
+export const QUICK_NOTE_PRESETS = [
+  "Clean hierarchy",
+  "Ship this",
+  "Smart tweak",
+  "Love the rhythm",
+];
+
 export interface ReelFrame {
   id: string;
   dayNumber: number;
@@ -146,8 +162,13 @@ export interface ReelFrame {
   tint: "ivory" | "cobalt" | "coral" | "slate";
   pulses: number;
   pulsedByMe: boolean;
+  notes?: ReelNote[];
   isUserCreated?: boolean;
   aspect: "portrait" | "square" | "landscape";
+}
+
+export function getFrameNotes(frame: ReelFrame): ReelNote[] {
+  return Array.isArray(frame.notes) ? frame.notes : [];
 }
 
 export function getFrameImages(frame: ReelFrame): string[] {
@@ -235,6 +256,22 @@ const INITIAL_FRAMES: ReelFrame[] = [
     tint: "ivory",
     pulses: 4,
     pulsedByMe: false,
+    notes: [
+      {
+        id: "note-s1-1",
+        authorName: "Amara O.",
+        authorHandle: "amara",
+        text: "That warm ivory base reads so much calmer than bright white.",
+        timestamp: "2h ago",
+      },
+      {
+        id: "note-s1-2",
+        authorName: "Seyi A.",
+        authorHandle: "seyi",
+        text: "Smart tweak keeping cobalt strictly for actions and progress rings.",
+        timestamp: "45m ago",
+      },
+    ],
     aspect: "square",
   },
   {
@@ -259,6 +296,15 @@ const INITIAL_FRAMES: ReelFrame[] = [
     tint: "ivory",
     pulses: 3,
     pulsedByMe: false,
+    notes: [
+      {
+        id: "note-s2-1",
+        authorName: "Damilola K.",
+        authorHandle: "damilola",
+        text: "Separating quick capture from the full case-study view is such a clean call.",
+        timestamp: "Yesterday",
+      },
+    ],
     aspect: "square",
   },
   {
@@ -940,6 +986,41 @@ export function togglePulse(id: string) {
         pulsedByMe: nextPulsed,
         pulses: Math.max(0, f.pulses + (nextPulsed ? 1 : -1)),
       };
+    }),
+  }));
+}
+
+export function addFrameNote(
+  frameId: string,
+  rawText: string
+): { ok: boolean; error?: string } {
+  const text = rawText.trim().slice(0, 280);
+  if (!text) return { ok: false, error: "Write a short note before posting." };
+  const state = getSnapshot();
+  const note: ReelNote = {
+    id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    authorName: state.displayName || "Builder",
+    authorHandle: state.handle || "you",
+    text,
+    timestamp: "Just now",
+    isMine: true,
+  };
+  commitState((prev) => ({
+    ...prev,
+    frames: prev.frames.map((f) => {
+      if (f.id !== frameId) return f;
+      return { ...f, notes: [note, ...getFrameNotes(f)] };
+    }),
+  }));
+  return { ok: true };
+}
+
+export function deleteFrameNote(frameId: string, noteId: string) {
+  commitState((prev) => ({
+    ...prev,
+    frames: prev.frames.map((f) => {
+      if (f.id !== frameId) return f;
+      return { ...f, notes: getFrameNotes(f).filter((n) => n.id !== noteId) };
     }),
   }));
 }

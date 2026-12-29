@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ImagePlus, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ImagePlus, MessageSquare, Plus, Sparkles, Trash2 } from "lucide-react";
 import { FrameDetailOverlay } from "@/components/FrameDetailOverlay";
 import {
   addFrame,
   deleteFrame,
   DISCIPLINES,
   getFrameImages,
+  getFrameNotes,
   togglePulse,
   useDayReelState,
   type Discipline,
@@ -371,6 +372,15 @@ export function LivingReel() {
                         <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedFrame(frame)}
+                      aria-label={`Open ${getFrameNotes(frame).length} notes for ${frame.title}`}
+                      className="inline-flex min-h-[44px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] px-3 text-[var(--dr-ink-secondary)] transition-colors duration-150 hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.9} />
+                      <span className="font-mono-num">{getFrameNotes(frame).length}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => togglePulse(frame.id)}

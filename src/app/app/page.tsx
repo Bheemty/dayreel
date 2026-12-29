@@ -7,6 +7,7 @@ import {
   Check,
   FolderOpen,
   ImagePlus,
+  MessageSquare,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -24,6 +25,7 @@ import {
   deleteFrame,
   dismissChecklist,
   getFrameImages,
+  getFrameNotes,
   markTodayComplete,
   ROLE_MAP,
   togglePulse,
@@ -415,6 +417,15 @@ export default function AppFeedPage() {
                             <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(frame.id)}
+                          aria-label={`Open ${getFrameNotes(frame).length} notes for ${frame.title}`}
+                          className="inline-flex min-h-[44px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-[var(--dr-border)] px-3 text-[var(--dr-ink-secondary)] hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                        >
+                          <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <span className="font-mono-num">{getFrameNotes(frame).length}</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => togglePulse(frame.id)}
