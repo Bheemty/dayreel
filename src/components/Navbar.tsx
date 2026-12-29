@@ -144,8 +144,8 @@ export function Navbar({ variant = "landing" }: { variant?: "landing" | "subpage
               setMenuOpen(false);
               setActiveSection("");
             }}
-            className={`relative z-[60] flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-2 text-[var(--dr-ink)] transition-opacity duration-200 ${
-              menuOpen ? "opacity-35 lg:opacity-100" : "opacity-100"
+            className={`relative z-[60] flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-2 text-[var(--dr-ink)] transition-[opacity,transform] duration-200 ease-[var(--ease-out)] ${
+              menuOpen ? "pointer-events-none translate-x-3 opacity-0 lg:pointer-events-auto lg:translate-x-0 lg:opacity-100" : "translate-x-0 opacity-100"
             }`}
           >
             <BrandMark size={30} framed />
@@ -268,7 +268,7 @@ export function Navbar({ variant = "landing" }: { variant?: "landing" | "subpage
               className="fixed inset-0 bg-[var(--dr-scrim)] backdrop-blur-[3px]"
             />
 
-            {/* Right-anchored sheet leaving a clean peek of the page behind on the left */}
+            {/* Sharp-edged right-anchored drawer leaving a clean thin dimmed strip on the left */}
             <motion.div
               id="mobile-nav-overlay"
               role="dialog"
@@ -281,84 +281,96 @@ export function Navbar({ variant = "landing" }: { variant?: "landing" | "subpage
               transition={
                 reduce
                   ? { duration: 0.16 }
-                  : { duration: 0.36, ease: [0.32, 0.72, 0, 1] }
+                  : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }
               }
               style={{ backgroundColor: "var(--dr-drawer-glass)" }}
-              className="fixed bottom-0 right-0 top-0 z-[60] flex h-[100dvh] w-[min(86vw,390px)] flex-col justify-between overflow-y-auto overscroll-contain rounded-l-[28px] border-l border-[var(--dr-border)] px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[88px] shadow-[var(--dr-shadow-frame)] backdrop-blur-lg"
+              className="fixed bottom-0 right-0 top-0 z-[60] flex h-[100dvh] w-[min(calc(100vw-44px),400px)] flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain border-l border-[var(--dr-border)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 shadow-[var(--dr-shadow-frame)] backdrop-blur-lg"
             >
-              {/* Large staggered navigation links */}
-              <div className="flex flex-col divide-y divide-[var(--dr-border)] border-y border-[var(--dr-border)]">
-                {NAV_LINKS.map((item, idx) => {
-                  const active = isActiveLink(item);
-                  return (
-                    <motion.div
-                      key={item.href}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, x: 34 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={reduce ? { opacity: 0 } : { opacity: 0, x: 20 }}
-                      transition={
-                        reduce
-                          ? { duration: 0.12 }
-                          : {
-                              duration: 0.34,
-                              delay: 0.08 + idx * 0.05,
-                              ease: [0.23, 1, 0.32, 1],
-                            }
-                      }
-                    >
-                      <Link
-                        href={resolvedHref(item.href)}
-                        onClick={() => {
-                          setMenuOpen(false);
-                          if (item.href.startsWith("#")) setActiveSection(item.id);
-                        }}
-                        aria-current={active ? "page" : undefined}
-                        className={`font-display flex min-h-[60px] w-full items-center justify-between py-3 text-[clamp(2rem,9vw,2.85rem)] font-extrabold leading-[1.06] tracking-[-0.04em] transition-colors duration-150 ${
-                          active
-                            ? "text-[var(--dr-primary)]"
-                            : "text-[var(--dr-ink)] active:text-[var(--dr-primary)]"
-                        }`}
-                      >
-                        <span>{item.label}</span>
-                        {active && (
-                          <span className="h-2.5 w-2.5 rounded-full bg-[var(--dr-primary)]" aria-hidden="true" />
-                        )}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Bottom Controls — Theme Toggle + Stacked Full-Width CTAs */}
-              <div className="mt-7 flex flex-col gap-3">
+              <div>
+                {/* Drawer top bar: logo inside top-left, space on right for the animated X button */}
                 <motion.div
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 28 }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: -18 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: -14 }}
                   transition={
                     reduce
                       ? { duration: 0.12 }
-                      : {
-                          duration: 0.32,
-                          delay: 0.08 + NAV_LINKS.length * 0.05,
-                          ease: [0.23, 1, 0.32, 1],
-                        }
+                      : { duration: 0.28, delay: 0.06, ease: [0.22, 1, 0.36, 1] }
                   }
+                  className="mb-6 flex h-[44px] items-center pr-14"
                 >
-                  <ThemeToggle variant="row" />
+                  <Link
+                    href="/"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setActiveSection("");
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--dr-ink)]"
+                  >
+                    <BrandMark size={30} framed />
+                    <span className="font-display text-[1.125rem] font-extrabold tracking-[-0.03em]">
+                      DayReel
+                    </span>
+                  </Link>
                 </motion.div>
 
+                {/* Large staggered navigation links — slide in one by one from right to left */}
+                <div className="flex flex-col divide-y divide-[var(--dr-border)] border-y border-[var(--dr-border)]">
+                  {NAV_LINKS.map((item, idx) => {
+                    const active = isActiveLink(item);
+                    return (
+                      <motion.div
+                        key={item.href}
+                        initial={reduce ? { opacity: 0 } : { opacity: 0, x: 76 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, x: 40 }}
+                        transition={
+                          reduce
+                            ? { duration: 0.12 }
+                            : {
+                                duration: 0.34,
+                                delay: 0.14 + idx * 0.075,
+                                ease: [0.22, 1, 0.36, 1],
+                              }
+                        }
+                      >
+                        <Link
+                          href={resolvedHref(item.href)}
+                          onClick={() => {
+                            setMenuOpen(false);
+                            if (item.href.startsWith("#")) setActiveSection(item.id);
+                          }}
+                          aria-current={active ? "page" : undefined}
+                          className={`font-display flex min-h-[60px] w-full items-center justify-between py-3 text-[clamp(2rem,9vw,2.85rem)] font-extrabold leading-[1.06] tracking-[-0.04em] transition-colors duration-150 ${
+                            active
+                              ? "text-[var(--dr-primary)]"
+                              : "text-[var(--dr-ink)] active:text-[var(--dr-primary)]"
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          {active && (
+                            <span className="h-2.5 w-2.5 rounded-full bg-[var(--dr-primary)]" aria-hidden="true" />
+                          )}
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Bottom Controls — Primary/Secondary CTAs lead; quiet Theme switch sits tucked beneath */}
+              <div className="mt-7 flex flex-col gap-4">
                 <motion.div
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 28 }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 64 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 16 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 32 }}
                   transition={
                     reduce
                       ? { duration: 0.12 }
                       : {
-                          duration: 0.32,
-                          delay: 0.14 + NAV_LINKS.length * 0.05,
-                          ease: [0.23, 1, 0.32, 1],
+                          duration: 0.34,
+                          delay: 0.14 + NAV_LINKS.length * 0.075,
+                          ease: [0.22, 1, 0.36, 1],
                         }
                   }
                   className="flex flex-col gap-2.5"
@@ -389,6 +401,23 @@ export function Navbar({ variant = "landing" }: { variant?: "landing" | "subpage
                       </Link>
                     </>
                   )}
+                </motion.div>
+
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 52 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
+                  transition={
+                    reduce
+                      ? { duration: 0.12 }
+                      : {
+                          duration: 0.32,
+                          delay: 0.2 + NAV_LINKS.length * 0.075,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
+                  }
+                >
+                  <ThemeToggle variant="row" />
                 </motion.div>
               </div>
             </motion.div>

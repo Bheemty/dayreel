@@ -91,12 +91,12 @@ export function PricingAndFooter() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid w-full grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3">
             {/* Monthly / Yearly Toggle (44px+ touch target) */}
             <div
               role="group"
               aria-label="Billing interval"
-              className="flex items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1"
+              className="grid w-full grid-cols-2 items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1 sm:flex sm:w-auto"
             >
               {(["monthly", "yearly"] as const).map((b) => {
                 const active = billing === b;
@@ -106,7 +106,7 @@ export function PricingAndFooter() {
                     type="button"
                     onClick={() => setBilling(b)}
                     aria-pressed={active}
-                    className={`relative min-h-[44px] rounded-full px-4 py-2 text-[0.875rem] font-medium capitalize transition-colors duration-150 ${
+                    className={`relative flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2 text-[0.875rem] font-medium capitalize transition-colors duration-150 sm:w-auto ${
                       active ? "text-[var(--dr-primary-ink)]" : "text-[var(--dr-ink-secondary)]"
                     }`}
                   >
@@ -127,7 +127,7 @@ export function PricingAndFooter() {
             <div
               role="group"
               aria-label="Currency selector"
-              className="flex items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1"
+              className="grid w-full grid-cols-2 items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1 sm:flex sm:w-auto"
             >
               {(["USD", "NGN"] as const).map((c) => {
                 const active = currency === c;
@@ -137,7 +137,7 @@ export function PricingAndFooter() {
                     type="button"
                     onClick={() => setCurrency(c)}
                     aria-pressed={active}
-                    className={`relative min-h-[44px] rounded-full px-4 py-2 text-[0.875rem] font-medium transition-colors duration-150 ${
+                    className={`relative flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2 text-[0.875rem] font-medium transition-colors duration-150 sm:w-auto ${
                       active ? "text-[var(--dr-primary-ink)]" : "text-[var(--dr-ink-secondary)]"
                     }`}
                   >
@@ -253,7 +253,7 @@ export function PricingAndFooter() {
               </p>
             </div>
 
-            <div className="flex w-full max-w-[420px] flex-col items-stretch gap-3 sm:max-w-[500px] sm:flex-row sm:items-center">
+            <div className="flex w-full flex-col items-stretch gap-3 sm:max-w-[500px] sm:flex-row sm:items-center">
               <Link
                 href="/signup"
                 className="dr-btn-primary inline-flex min-h-[54px] w-full items-center justify-center px-8 text-[1rem] font-semibold sm:min-w-[220px] sm:flex-1"

@@ -70,7 +70,7 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex w-full flex-wrap items-center gap-4 md:w-auto">
             <div className="border-r border-[var(--dr-border)] pr-5">
               <div className="font-mono-num text-[1.75rem] font-semibold leading-none text-[var(--dr-ink)]">
                 {streak}

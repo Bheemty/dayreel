@@ -125,7 +125,7 @@ export function StreakLab() {
             </div>
           </div>
 
-          <div className="mt-8 flex w-full max-w-[400px] flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center lg:self-start">
+          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:self-start">
             <button
               type="button"
               onClick={markTodayComplete}

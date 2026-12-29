@@ -72,7 +72,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100svh] bg-[var(--dr-canvas)] pb-24 text-[var(--dr-ink)] lg:pb-16">
       {/* Dedicated Workspace Header — NO marketing landing links & NO duplicate Workspace button */}
-      <header className="sticky top-0 z-[70] border-b border-[var(--dr-border)] bg-[var(--dr-nav-bg)] backdrop-blur-xl">
+      <header
+        className={`sticky top-0 z-[70] transition-[background-color,border-color] duration-200 ${
+          menuOpen
+            ? "border-b border-transparent bg-transparent"
+            : "border-b border-[var(--dr-border)] bg-[var(--dr-nav-bg)] backdrop-blur-xl"
+        }`}
+      >
         <nav
           aria-label="Workspace navigation"
           className="mx-auto flex h-[66px] max-w-[1280px] items-center justify-between px-4 sm:px-8"
@@ -80,8 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/app"
             onClick={() => setMenuOpen(false)}
-            className={`relative z-[60] flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 text-[var(--dr-ink)] transition-opacity duration-200 ${
-              menuOpen ? "opacity-35 lg:opacity-100" : "opacity-100"
+            className={`relative z-[60] flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 text-[var(--dr-ink)] transition-[opacity,transform] duration-200 ease-[var(--ease-out)] ${
+              menuOpen ? "pointer-events-none translate-x-3 opacity-0 lg:pointer-events-auto lg:translate-x-0 lg:opacity-100" : "translate-x-0 opacity-100"
             }`}
           >
             <BrandMark size={28} framed />
@@ -209,14 +215,48 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               transition={
                 reduce
                   ? { duration: 0.14 }
-                  : { duration: 0.36, ease: [0.32, 0.72, 0, 1] }
+                  : { duration: 0.32, ease: [0.32, 0.72, 0, 1] }
               }
               style={{ backgroundColor: "var(--dr-drawer-glass)" }}
-              className="fixed bottom-0 right-0 top-0 z-[60] flex h-[100dvh] w-[min(86vw,390px)] flex-col justify-between overflow-y-auto overscroll-contain rounded-l-[28px] border-l border-[var(--dr-border)] px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[88px] shadow-[var(--dr-shadow-frame)] backdrop-blur-lg"
+              className="fixed bottom-0 right-0 top-0 z-[60] flex h-[100dvh] w-[min(calc(100vw-44px),400px)] flex-col justify-between overflow-x-hidden overflow-y-auto overscroll-contain border-l border-[var(--dr-border)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[var(--dr-shadow-frame)] backdrop-blur-lg"
             >
               <div>
+                {/* Drawer top bar: logo inside top-left, space on right for the animated X button */}
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: -18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: -14 }}
+                  transition={
+                    reduce
+                      ? { duration: 0.12 }
+                      : { duration: 0.28, delay: 0.06, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  className="mb-5 flex h-[44px] items-center pr-14"
+                >
+                  <Link
+                    href="/app"
+                    onClick={() => setMenuOpen(false)}
+                    className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--dr-ink)]"
+                  >
+                    <BrandMark size={28} framed />
+                    <span className="font-display text-[1.125rem] font-extrabold tracking-[-0.03em]">
+                      DayReel
+                    </span>
+                  </Link>
+                </motion.div>
+
                 {/* User mini header */}
-                <div className="mb-5 flex items-center gap-3.5">
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 48 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
+                  transition={
+                    reduce
+                      ? { duration: 0.1 }
+                      : { duration: 0.32, delay: 0.1, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  className="mb-5 flex items-center gap-3.5"
+                >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-primary-soft)] font-display text-[1rem] font-extrabold text-[var(--dr-primary)]">
                     {state.avatarUrl ? (
                       <img src={state.avatarUrl} alt={state.displayName} className="h-full w-full object-cover" />
@@ -232,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       @{state.handle}
                     </div>
                   </div>
-                </div>
+                </motion.div>
 
                 <div className="flex flex-col divide-y divide-[var(--dr-border)] border-y border-[var(--dr-border)]">
                   {WORKSPACE_TABS.map(({ href, label, exact }, idx) => {
@@ -240,15 +280,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     return (
                       <motion.div
                         key={href}
-                        initial={reduce ? { opacity: 0 } : { opacity: 0, x: 32 }}
+                        initial={reduce ? { opacity: 0 } : { opacity: 0, x: 76 }}
                         animate={{ opacity: 1, x: 0 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, x: 40 }}
                         transition={
                           reduce
                             ? { duration: 0.1 }
                             : {
-                                duration: 0.32,
-                                delay: 0.08 + idx * 0.045,
-                                ease: [0.23, 1, 0.32, 1],
+                                duration: 0.34,
+                                delay: 0.14 + idx * 0.075,
+                                ease: [0.22, 1, 0.36, 1],
                               }
                         }
                       >
@@ -270,33 +311,65 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col gap-3">
-                <ThemeToggle variant="row" />
-                <Link
-                  href={`/u/${state.handle}`}
-                  onClick={() => setMenuOpen(false)}
-                  className="dr-btn-secondary inline-flex min-h-[50px] w-full items-center justify-center gap-2 text-[0.96875rem] font-semibold"
+              <div className="mt-6 flex flex-col gap-3.5">
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 64 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 32 }}
+                  transition={
+                    reduce
+                      ? { duration: 0.1 }
+                      : {
+                          duration: 0.32,
+                          delay: 0.14 + WORKSPACE_TABS.length * 0.075,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
+                  }
                 >
-                  View public reel
-                  <ExternalLink className="h-4 w-4" />
-                </Link>
-                <div className="flex items-center justify-between px-1 pt-1 text-[0.875rem]">
                   <Link
-                    href="/"
+                    href={`/u/${state.handle}`}
                     onClick={() => setMenuOpen(false)}
-                    className="dr-nav-link inline-flex min-h-[44px] items-center font-medium"
+                    className="dr-btn-secondary inline-flex min-h-[50px] w-full items-center justify-center gap-2 text-[0.96875rem] font-semibold"
                   >
-                    Visit website
+                    View public reel
+                    <ExternalLink className="h-4 w-4" />
                   </Link>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[var(--dr-pulse-text)]"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign out
-                  </button>
-                </div>
+                </motion.div>
+
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: 52 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
+                  transition={
+                    reduce
+                      ? { duration: 0.1 }
+                      : {
+                          duration: 0.3,
+                          delay: 0.2 + WORKSPACE_TABS.length * 0.075,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
+                  }
+                  className="flex flex-col gap-1"
+                >
+                  <ThemeToggle variant="row" />
+                  <div className="flex items-center justify-between px-0.5 text-[0.875rem]">
+                    <Link
+                      href="/"
+                      onClick={() => setMenuOpen(false)}
+                      className="dr-nav-link inline-flex min-h-[44px] items-center font-medium"
+                    >
+                      Visit website
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[var(--dr-pulse-text)]"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign out
+                    </button>
+                  </div>
+                </motion.div>
               </div>
             </motion.div>
           </div>

@@ -59,29 +59,29 @@ export function ThemeToggle({
         role="switch"
         aria-checked={isDark}
         aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-        className={`flex min-h-[54px] w-full items-center justify-between rounded-2xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-5 py-3 text-[1rem] font-semibold text-[var(--dr-ink)] transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] active:scale-[0.98] ${className}`}
+        className={`group flex min-h-[44px] w-full items-center justify-between border-t border-[var(--dr-border)] px-0.5 pt-3 text-[0.875rem] font-medium text-[var(--dr-ink-secondary)] transition-colors duration-150 hover:text-[var(--dr-ink)] ${className}`}
       >
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-2.5">
           {isDark ? (
-            <Moon className="h-5 w-5 text-[var(--dr-primary)]" strokeWidth={1.9} />
+            <Moon className="h-4 w-4 text-[var(--dr-ink-muted)]" strokeWidth={1.75} />
           ) : (
-            <Sun className="h-5 w-5 text-[var(--dr-pulse)]" strokeWidth={1.9} />
+            <Sun className="h-4 w-4 text-[var(--dr-ink-muted)]" strokeWidth={1.75} />
           )}
-          <span>{isDark ? "Dark mode" : "Light mode"}</span>
+          <span>{isDark ? "Dark theme" : "Light theme"}</span>
         </span>
         <span
           aria-hidden="true"
-          className={`relative inline-flex h-7 w-12 items-center rounded-full border transition-colors duration-200 ${
+          className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors duration-200 ${
             isDark
               ? "border-[var(--dr-primary)] bg-[var(--dr-primary)]"
               : "border-[var(--dr-border-strong)] bg-[var(--dr-surface-tint)]"
           }`}
         >
           <span
-            className={`inline-block h-5 w-5 rounded-full shadow-sm transition-transform duration-200 ease-[var(--ease-out)] ${
+            className={`inline-block h-4 w-4 rounded-full transition-transform duration-200 ease-[var(--ease-out)] ${
               isDark
-                ? "translate-x-6 bg-[var(--dr-primary-ink)]"
-                : "translate-x-1 bg-[var(--dr-ink)]"
+                ? "translate-x-[22px] bg-[var(--dr-primary-ink)]"
+                : "translate-x-[3px] bg-[var(--dr-ink-secondary)]"
             }`}
           />
         </span>

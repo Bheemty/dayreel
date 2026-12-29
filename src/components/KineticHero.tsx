@@ -297,7 +297,7 @@ export function KineticHero() {
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.52, delay: 0.16, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-9 flex w-full max-w-[420px] flex-col items-stretch justify-center gap-3 sm:max-w-[540px] sm:flex-row sm:items-center sm:gap-4"
+          className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:max-w-[540px] sm:flex-row sm:items-center sm:gap-4"
         >
           <a
             href="#drop-bar"

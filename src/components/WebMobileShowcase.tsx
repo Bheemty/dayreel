@@ -39,7 +39,7 @@ export function WebMobileShowcase() {
         <div
           role="tablist"
           aria-label="Preview web or mobile experience"
-          className="inline-flex items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1"
+          className="grid w-full grid-cols-2 items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1 sm:inline-flex sm:w-auto"
         >
           {(
             [
@@ -55,7 +55,7 @@ export function WebMobileShowcase() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPlatform(id)}
-                className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-[0.875rem] font-semibold transition-colors duration-150 ${
+                className={`relative inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-5 py-2 text-[0.875rem] font-semibold transition-colors duration-150 sm:w-auto ${
                   active ? "text-[var(--dr-primary-ink)]" : "text-[var(--dr-ink-secondary)]"
                 }`}
               >

@@ -367,7 +367,7 @@ export function FrameDetailOverlay({
                       deleteFrame(frame.id);
                       onClose();
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] px-5 text-[0.875rem] font-semibold text-[var(--dr-pulse-text)]"
+                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] px-5 text-[0.875rem] font-semibold text-[var(--dr-pulse-text)] sm:w-auto"
                   >
                     <Trash2 className="h-4 w-4" />
                     Delete this post

@@ -153,7 +153,7 @@ export function LivingReel() {
               })}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
               <input
                 ref={fileRef}
                 type="file"
@@ -164,7 +164,7 @@ export function LivingReel() {
               />
               <label
                 htmlFor="quick-drop-file"
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 py-2 text-[0.875rem] font-medium text-[var(--dr-ink)] transition-colors duration-150 hover:bg-[var(--dr-surface-tint)]"
+                className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 py-2 text-[0.875rem] font-medium text-[var(--dr-ink)] transition-colors duration-150 hover:bg-[var(--dr-surface-tint)] sm:w-auto"
               >
                 <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
                 {previewImg ? "Change image" : "Attach photo"}
@@ -177,7 +177,7 @@ export function LivingReel() {
                     if (fileRef.current) fileRef.current.value = "";
                   }}
                   aria-label="Remove attached photo"
-                  className="text-[0.8125rem] font-medium text-[var(--dr-pulse-text)] underline-offset-4 hover:underline"
+                  className="min-h-[44px] w-full rounded-full px-4 text-[0.8125rem] font-medium text-[var(--dr-pulse-text)] underline-offset-4 hover:underline sm:w-auto"
                 >
                   Remove
                 </button>

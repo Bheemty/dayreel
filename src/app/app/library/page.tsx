@@ -86,7 +86,7 @@ export default function LibraryPage() {
             />
           </div>
 
-          <div className="inline-flex items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1 self-start">
+          <div className="grid w-full grid-cols-3 items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1 sm:inline-flex sm:w-auto sm:self-start">
             {(
               [
                 { id: "all", label: "All" },
@@ -100,7 +100,7 @@ export default function LibraryPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => setKind(opt.id)}
-                  className={`relative min-h-[40px] rounded-full px-4 text-[0.875rem] font-semibold transition-colors ${
+                  className={`relative flex min-h-[40px] w-full items-center justify-center rounded-full px-4 text-[0.875rem] font-semibold transition-colors sm:w-auto ${
                     active ? "text-[var(--dr-primary-ink)]" : "text-[var(--dr-ink-secondary)]"
                   }`}
                 >
