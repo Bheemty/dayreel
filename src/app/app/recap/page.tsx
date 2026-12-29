@@ -10,10 +10,10 @@ export default function AppRecapPage() {
       <main className="-mx-4 sm:-mx-8">
         <div className="border-b border-[var(--dr-border)] px-4 pb-6 sm:px-8">
           <h1 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-extrabold leading-[1.04] tracking-[-0.035em]">
-            Streaks & Recap Studio
+            Weekly recap & streaks
           </h1>
           <p className="mt-1.5 text-[0.9375rem] text-[var(--dr-ink-secondary)]">
-            Manage your six-week streak board, use freezes, and export your Friday story PNG.
+            Review your six-week streak board, use a freeze if needed, and export your Friday summary PNG.
           </p>
         </div>
         <RecapStudio />

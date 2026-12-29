@@ -66,7 +66,7 @@ export default function SignupPage() {
             Your daily proof starts with one honest frame.
           </h2>
           <p className="mt-4 text-[1rem] leading-[1.6] text-[var(--dr-ink-secondary)]">
-            Built for designers, developers, analysts, writers, founders, students, and everyday makers who want momentum they can actually see.
+            Tailored for every tech role — designers, frontend, backend, data, AI/ML, DevOps, QA, security, PMs, writers, founders, and students.
           </p>
 
           <ul className="mt-8 space-y-3 text-[0.9375rem] text-[var(--dr-ink-secondary)]">
@@ -240,7 +240,7 @@ export default function SignupPage() {
               onClick={handleDemo}
               className="dr-btn-secondary inline-flex min-h-[52px] w-full items-center justify-center text-[0.96875rem] font-semibold"
             >
-              Explore demo workspace (@taye)
+              Try demo workspace (switch roles inside)
             </button>
           </form>
 

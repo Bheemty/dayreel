@@ -33,9 +33,9 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DayReel — Show up daily. Turn small wins into a living reel.",
+  title: "DayReel — Daily proof of work for every tech role.",
   description:
-    "Drop one quick frame a day, keep an honest streak alive, and export your Friday recap card.",
+    "Built for designers, engineers, data analysts, AI/ML builders, DevOps, QA, security, PMs, writers, and founders. Log one quick win a day and turn steady craft into a living reel.",
   applicationName: "DayReel",
   icons: {
     icon: "/brand/dayreel-mark.svg",

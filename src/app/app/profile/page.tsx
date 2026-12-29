@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import {
   deleteAccount,
   REMINDER_OPTIONS_12H,
+  ROLE_MAP,
   ROLE_PROFILES,
   signOutAccount,
   updateProfile,
@@ -49,14 +50,20 @@ export default function ProfilePage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const roleChanged = role !== state.role;
+    const nextRoleInfo = ROLE_MAP[role];
     updateProfile({
       displayName: displayName.trim() || state.displayName,
       handle,
-      bio,
+      bio: roleChanged && bio === state.bio && nextRoleInfo ? nextRoleInfo.tagline : bio,
       role,
-      weeklyGoal,
+      weeklyGoal: roleChanged && nextRoleInfo ? nextRoleInfo.defaultGoal : weeklyGoal,
       reminderTime,
     });
+    if (roleChanged && nextRoleInfo) {
+      setBio(nextRoleInfo.tagline);
+      setWeeklyGoal(nextRoleInfo.defaultGoal);
+    }
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2200);
   };
@@ -269,10 +276,10 @@ export default function ProfilePage() {
               {saved ? (
                 <>
                   <Check className="h-4 w-4" strokeWidth={2.5} />
-                  Changes saved
+                  Dashboard updated
                 </>
               ) : (
-                "Save changes"
+                "Save & update dashboard"
               )}
             </button>
             <Link

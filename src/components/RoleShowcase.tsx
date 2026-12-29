@@ -23,20 +23,20 @@ export function RoleShowcase() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: "some" }}
         transition={{ duration: 0.46, ease: [0.23, 1, 0.32, 1] }}
-        className="max-w-[680px]"
+        className="max-w-[700px]"
       >
         <h2 className="font-display text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--dr-ink)]">
-          Made for every craft, not just designers
+          Tailored for every tech role
         </h2>
-        <p className="mt-3 max-w-[54ch] text-[1.0625rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
-          Switch disciplines to see how DayReel adapts its tags, weekly goal, and Friday recap card for the work you actually do.
+        <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+          Pick your role during sign-up and your whole workspace adapts — prompt wording, one-tap starters, tag names, weekly goal, and Friday recap card.
         </p>
       </motion.div>
 
-      {/* Auto-width fully rounded role pills */}
+      {/* Auto-width fully rounded pills covering all 12 tech & builder roles */}
       <div
         role="tablist"
-        aria-label="Preview DayReel for different roles"
+        aria-label="Preview DayReel for different tech roles"
         className="mt-8 flex flex-wrap gap-2"
       >
         {ROLE_PROFILES.map((role) => {
@@ -48,7 +48,7 @@ export function RoleShowcase() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setSelectedId(role.id)}
-              className={`relative inline-flex min-h-[44px] w-auto items-center justify-center rounded-full px-5 py-2 text-[0.875rem] font-semibold transition-colors duration-150 ${
+              className={`relative inline-flex min-h-[44px] w-auto items-center justify-center rounded-full px-4 py-2 text-[0.875rem] font-semibold transition-colors duration-150 ${
                 isSelected
                   ? "text-[var(--dr-primary-ink)]"
                   : "border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)] hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
@@ -86,42 +86,68 @@ export function RoleShowcase() {
                   {active.label}
                 </span>
                 <span className="font-mono-num text-[var(--dr-ink-muted)]">
-                  Sample check-in
+                  Tailored dashboard preview
                 </span>
               </div>
 
               <h3 className="font-display mt-4 text-[clamp(1.45rem,2.6vw,2rem)] font-bold leading-[1.16] tracking-[-0.025em] text-[var(--dr-ink)]">
-                {active.sampleTitle}
+                {active.dashboardHeading}?
               </h3>
-              <p className="mt-3 text-[1rem] leading-[1.6] text-[var(--dr-ink-secondary)]">
-                {active.sampleNote}
+              <p className="mt-2 text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+                {active.dashboardSub}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2">
-                {active.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className={`rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold ${
-                      tag === active.sampleTag
-                        ? "bg-[var(--dr-primary-soft)] text-[var(--dr-primary)]"
-                        : "bg-[var(--dr-surface-tint)] text-[var(--dr-ink-secondary)]"
-                    }`}
-                  >
-                    {tag}
-                  </span>
-                ))}
+              {/* Sample One-Tap Starters */}
+              <div className="mt-5">
+                <div className="mb-2 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-[var(--dr-ink-muted)]">
+                  One-tap starters
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {active.quickStarters.map((starter) => (
+                    <span
+                      key={starter.label}
+                      className="rounded-full border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-3.5 py-1.5 text-[0.8125rem] font-medium text-[var(--dr-ink)]"
+                    >
+                      + {starter.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sample Log */}
+              <div className="mt-5 rounded-2xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] p-4">
+                <div className="text-[0.875rem] font-semibold text-[var(--dr-ink)]">
+                  {active.sampleTitle}
+                </div>
+                <p className="mt-1 text-[0.875rem] leading-[1.5] text-[var(--dr-ink-secondary)]">
+                  {active.sampleNote}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {active.roleTags.map((tag) => (
+                    <span
+                      key={tag.id}
+                      className={`rounded-full px-3 py-1 text-[0.75rem] font-semibold ${
+                        tag.id === active.sampleTag
+                          ? "bg-[var(--dr-primary-soft)] text-[var(--dr-primary)]"
+                          : "bg-[var(--dr-surface-tint)] text-[var(--dr-ink-secondary)]"
+                      }`}
+                    >
+                      {tag.label}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[var(--dr-border)] pt-6 sm:flex-row sm:items-center">
+            <div className="mt-7 flex flex-col items-start justify-between gap-4 border-t border-[var(--dr-border)] pt-6 sm:flex-row sm:items-center">
               <p className="text-[0.9375rem] text-[var(--dr-ink-secondary)]">
                 {active.tagline}
               </p>
               <Link
-                href="/signup"
+                href={`/onboarding?role=${active.id}`}
                 className="dr-btn-primary inline-flex min-h-[48px] w-full shrink-0 items-center justify-center px-6 text-[0.9375rem] font-semibold sm:w-auto"
               >
-                Start free
+                Try {active.shortLabel} flow
               </Link>
             </div>
           </motion.div>

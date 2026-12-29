@@ -16,10 +16,10 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { signOutAccount, useDayReelState } from "@/lib/dayreel-store";
+import { ROLE_MAP, signOutAccount, useDayReelState } from "@/lib/dayreel-store";
 
 const WORKSPACE_TABS = [
-  { href: "/app", label: "Feed", icon: Home, exact: true },
+  { href: "/app", label: "Home", icon: Home, exact: true },
   { href: "/app/library", label: "Library", icon: FolderOpen, exact: false },
   { href: "/app/recap", label: "Recap", icon: Sparkles, exact: false },
   { href: "/app/circle", label: "Circle", icon: Users, exact: false },
@@ -30,6 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const state = useDayReelState();
+  const roleInfo = ROLE_MAP[state.role] ?? ROLE_MAP.designer;
   const reduce = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -269,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       {state.displayName}
                     </div>
                     <div className="font-mono-num truncate text-[0.8125rem] text-[var(--dr-ink-muted)]">
-                      @{state.handle}
+                      @{state.handle} · {roleInfo.shortLabel}
                     </div>
                   </div>
                 </motion.div>

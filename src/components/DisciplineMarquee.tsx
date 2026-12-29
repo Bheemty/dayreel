@@ -1,16 +1,18 @@
 "use client";
 
 const ROLES_TICKER = [
-  "Product Designers",
-  "Software Developers",
-  "Data Analysts",
-  "Writers & Editors",
+  "Product & UI/UX",
+  "Frontend & Mobile",
+  "Backend & Full-Stack",
+  "Data & BI Analysts",
+  "AI & ML Engineers",
+  "DevOps & Cloud",
+  "QA & Test Engineers",
+  "Cybersecurity",
   "Product Managers",
+  "Tech Writers",
   "Indie Founders",
   "Students & Fellows",
-  "Photographers",
-  "Sound Designers",
-  "Creative Builders",
 ];
 
 export function DisciplineMarquee() {

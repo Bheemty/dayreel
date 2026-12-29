@@ -236,8 +236,8 @@ export function LivingReel() {
           <h2 className="font-display text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--dr-ink)]">
             The living reel
           </h2>
-          <p className="mt-3 max-w-[52ch] text-[1.0625rem] text-[var(--dr-ink-secondary)]">
-            A calm chronological archive of real work in progress. Sample studio frames are shown until you drop your own.
+          <p className="mt-3 max-w-[56ch] text-[1.0625rem] text-[var(--dr-ink-secondary)]">
+            A calm chronological archive across UI, code, sketches, ships, and study notes. Sample frames stay shown until you log your own.
           </p>
         </div>
 

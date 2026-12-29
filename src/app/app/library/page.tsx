@@ -10,12 +10,15 @@ import {
   ALL_DISCIPLINES,
   deleteFrame,
   getFrameImages,
+  getRoleTagLabel,
+  ROLE_MAP,
   useDayReelState,
   type Discipline,
 } from "@/lib/dayreel-store";
 
 export default function LibraryPage() {
   const state = useDayReelState();
+  const roleInfo = ROLE_MAP[state.role] ?? ROLE_MAP.designer;
 
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"all" | "photos" | "notes">("all");
@@ -50,7 +53,7 @@ export default function LibraryPage() {
               Library
             </h1>
             <p className="mt-1.5 text-[0.9375rem] text-[var(--dr-ink-secondary)]">
-              Every uploaded photo, wireframe, and note in one searchable archive.
+              Searchable archive of your {roleInfo.label.toLowerCase()} logs, screenshots, and notes.
             </p>
           </div>
           <div className="flex items-center gap-6">
@@ -118,10 +121,11 @@ export default function LibraryPage() {
           </div>
         </div>
 
-        {/* Rounded Discipline Pills */}
+        {/* Rounded Role-Labeled Discipline Pills */}
         <div className="flex flex-wrap gap-2">
           {(["All", ...ALL_DISCIPLINES] as const).map((t) => {
             const active = tag === t;
+            const display = t === "All" ? "All" : getRoleTagLabel(roleInfo, t);
             return (
               <button
                 key={t}
@@ -133,7 +137,7 @@ export default function LibraryPage() {
                     : "border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)] hover:text-[var(--dr-ink)]"
                 }`}
               >
-                {t}
+                {display}
               </button>
             );
           })}

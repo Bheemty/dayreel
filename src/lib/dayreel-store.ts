@@ -6,128 +6,468 @@ export type Discipline = "UI" | "Code" | "Sketch" | "Ship" | "Study" | "Data" | 
 
 export type UserRoleId =
   | "designer"
+  | "frontend"
   | "developer"
   | "analyst"
+  | "ai"
+  | "devops"
+  | "qa"
+  | "security"
+  | "pm"
   | "writer"
   | "founder"
   | "student"
   | "maker";
 
+export interface RoleTagOption {
+  id: Discipline;
+  label: string;
+}
+
+export interface RoleStarter {
+  label: string;
+  title: string;
+  tag: Discipline;
+}
+
 export interface RoleProfile {
   id: UserRoleId;
   label: string;
   shortLabel: string;
+  category: "Design" | "Engineering" | "Data & AI" | "Product & Growth" | "Learning";
+  noun: string;
+  dashboardHeading: string;
+  dashboardSub: string;
   tagline: string;
   promptPlaceholder: string;
+  notePlaceholder: string;
   sampleTitle: string;
   sampleNote: string;
   sampleTag: Discipline;
   recapLine: string;
   defaultGoal: number;
   tags: Discipline[];
+  roleTags: RoleTagOption[];
+  quickStarters: RoleStarter[];
+  checklistStep2: string;
+  checklistStep3: string;
 }
 
 export const ROLE_PROFILES: RoleProfile[] = [
   {
     id: "designer",
-    label: "Product Designer",
+    label: "Product & UI/UX",
     shortLabel: "Designers",
+    category: "Design",
+    noun: "design drop",
+    dashboardHeading: "What did you refine today",
+    dashboardSub: "Log one flow, screen, or critique — keep it honest and fast.",
     tagline: "Keep daily UI explorations, wireframes, and critiques in one living reel.",
-    promptPlaceholder: "Refined checkout states or sketched a flow...",
+    promptPlaceholder: "What UI or flow did you refine?",
+    notePlaceholder: "Short context on the problem or tweak (optional)...",
     sampleTitle: "Refined warm ivory contrast ramp for onboarding",
     sampleNote: "Tested five ink weights in natural daylight and locked the accessible secondary text token.",
     sampleTag: "UI",
     recapLine: "A crisp week of interface craft.",
     defaultGoal: 5,
     tags: ["UI", "Sketch", "Ship", "Code", "Study"],
+    roleTags: [
+      { id: "UI", label: "UI" },
+      { id: "Sketch", label: "Flow" },
+      { id: "Ship", label: "Handoff" },
+      { id: "Code", label: "Prototype" },
+      { id: "Study", label: "Critique" },
+    ],
+    quickStarters: [
+      { label: "UI polish", title: "Tightened spacing and hierarchy on ", tag: "UI" },
+      { label: "Flow sketch", title: "Mapped a cleaner user flow for ", tag: "Sketch" },
+      { label: "Design critique", title: "Reviewed feedback and updated ", tag: "Study" },
+    ],
+    checklistStep2: "Post your first design drop",
+    checklistStep3: "Share your portfolio reel link",
+  },
+  {
+    id: "frontend",
+    label: "Frontend & Mobile",
+    shortLabel: "Frontend",
+    category: "Engineering",
+    noun: "ship log",
+    dashboardHeading: "What did you build today",
+    dashboardSub: "Capture shipped components, UI fixes, or performance wins in 10 seconds.",
+    tagline: "Turn daily components, animation tweaks, and mobile fixes into visible proof.",
+    promptPlaceholder: "What component or fix shipped?",
+    notePlaceholder: "Browser, device, or metric note (optional)...",
+    sampleTitle: "Fixed mobile drawer scroll lock and cut LCP images by 80%",
+    sampleNote: "Replaced oversized JPEGs with progressive 960px crops and locked background scroll cleanly.",
+    sampleTag: "Code",
+    recapLine: "Smooth interfaces, shipped daily.",
+    defaultGoal: 5,
+    tags: ["Code", "UI", "Ship", "Study", "Data"],
+    roleTags: [
+      { id: "Code", label: "Component" },
+      { id: "UI", label: "Styling" },
+      { id: "Ship", label: "Release" },
+      { id: "Data", label: "Perf" },
+      { id: "Study", label: "Debug" },
+    ],
+    quickStarters: [
+      { label: "UI build", title: "Implemented responsive UI for ", tag: "Code" },
+      { label: "Bug fix", title: "Squashed layout/state bug in ", tag: "Study" },
+      { label: "Perf win", title: "Improved load speed or bundle size on ", tag: "Data" },
+    ],
+    checklistStep2: "Log your first UI or PR ship",
+    checklistStep3: "Share your public dev reel",
   },
   {
     id: "developer",
-    label: "Software Developer",
-    shortLabel: "Developers",
-    tagline: "Turn quiet commits, architecture fixes, and shipped PRs into visible proof.",
-    promptPlaceholder: "Merged a PR, squashed a bug, or benchmarked...",
+    label: "Backend & Full-Stack",
+    shortLabel: "Backend",
+    category: "Engineering",
+    noun: "commit log",
+    dashboardHeading: "What shipped today",
+    dashboardSub: "Turn quiet commits, API fixes, and architecture notes into clear proof.",
+    tagline: "Document shipped PRs, database fixes, and systems work without writing long memos.",
+    promptPlaceholder: "What PR, API, or fix shipped?",
+    notePlaceholder: "Latency, PR scope, or lesson learned (optional)...",
     sampleTitle: "Cut API cold-start latency by caching config reads",
     sampleNote: "Replaced repeated database lookups with an in-memory TTL store and added regression tests.",
     sampleTag: "Code",
     recapLine: "Steady commits, zero drama.",
     defaultGoal: 5,
-    tags: ["Code", "Ship", "Study", "Data", "Write"],
+    tags: ["Code", "Data", "Sketch", "Ship", "Write"],
+    roleTags: [
+      { id: "Code", label: "API" },
+      { id: "Data", label: "Database" },
+      { id: "Sketch", label: "Architecture" },
+      { id: "Ship", label: "Merged" },
+      { id: "Write", label: "Docs" },
+    ],
+    quickStarters: [
+      { label: "Merged PR", title: "Shipped PR covering ", tag: "Ship" },
+      { label: "Query tune", title: "Sped up database query for ", tag: "Data" },
+      { label: "System note", title: "Refactored service logic for ", tag: "Code" },
+    ],
+    checklistStep2: "Post your first commit log",
+    checklistStep3: "Share your engineering reel link",
   },
   {
     id: "analyst",
-    label: "Data Analyst",
-    shortLabel: "Analysts",
-    tagline: "Log SQL discoveries, cohort charts, and dashboard drops without writing memos.",
-    promptPlaceholder: "Mapped a funnel drop-off or shipped a chart...",
+    label: "Data & BI Analyst",
+    shortLabel: "Data & BI",
+    category: "Data & AI",
+    noun: "insight",
+    dashboardHeading: "What did you uncover today",
+    dashboardSub: "Keep SQL wins, dashboard updates, and clear takeaways in one calm timeline.",
+    tagline: "Log SQL discoveries, cohort charts, and dashboard drops without writing long decks.",
+    promptPlaceholder: "What query or chart moved forward?",
+    notePlaceholder: "Source table, timeframe, or business takeaway (optional)...",
     sampleTitle: "Identified Week 2 retention lift in cohort report",
     sampleNote: "Segmented onboarding completers by role and uncovered a clearer activation pattern.",
     sampleTag: "Data",
     recapLine: "Turning raw rows into clarity.",
     defaultGoal: 4,
-    tags: ["Data", "Study", "Write", "Ship", "Code"],
+    tags: ["Data", "Code", "UI", "Write", "Study"],
+    roleTags: [
+      { id: "Data", label: "SQL" },
+      { id: "UI", label: "Dashboard" },
+      { id: "Code", label: "Pipeline" },
+      { id: "Write", label: "Report" },
+      { id: "Study", label: "Insight" },
+    ],
+    quickStarters: [
+      { label: "SQL win", title: "Built clean query to measure ", tag: "Data" },
+      { label: "Dashboard", title: "Updated dashboard view for ", tag: "UI" },
+      { label: "Key insight", title: "Spotted trend or drop-off in ", tag: "Study" },
+    ],
+    checklistStep2: "Save your first data insight",
+    checklistStep3: "Share your analytics proof link",
+  },
+  {
+    id: "ai",
+    label: "AI & ML Engineer",
+    shortLabel: "AI / ML",
+    category: "Data & AI",
+    noun: "experiment",
+    dashboardHeading: "What did you test today",
+    dashboardSub: "Record eval runs, prompt tuning, datasets, and model updates in one place.",
+    tagline: "Track real experiments, evaluations, and model improvements instead of losing notes.",
+    promptPlaceholder: "What eval, prompt, or data ran?",
+    notePlaceholder: "Baseline vs new score or failure mode spotted (optional)...",
+    sampleTitle: "Cut hallucinated tool calls with stricter schema validation",
+    sampleNote: "Benchmarked 40 edge-case prompts and added a lightweight fallback check before execution.",
+    sampleTag: "Code",
+    recapLine: "Sharper evals, cleaner signals.",
+    defaultGoal: 5,
+    tags: ["Code", "Data", "Study", "Write", "Ship"],
+    roleTags: [
+      { id: "Code", label: "Model" },
+      { id: "Data", label: "Dataset" },
+      { id: "Study", label: "Eval" },
+      { id: "Write", label: "Notes" },
+      { id: "Ship", label: "Deployed" },
+    ],
+    quickStarters: [
+      { label: "Eval run", title: "Evaluated model or prompt change on ", tag: "Study" },
+      { label: "Data prep", title: "Cleaned or labeled dataset for ", tag: "Data" },
+      { label: "Shipped flow", title: "Integrated AI workflow into ", tag: "Ship" },
+    ],
+    checklistStep2: "Log your first experiment",
+    checklistStep3: "Share your AI build log",
+  },
+  {
+    id: "devops",
+    label: "DevOps & Cloud",
+    shortLabel: "DevOps",
+    category: "Engineering",
+    noun: "ops log",
+    dashboardHeading: "What did you stabilize today",
+    dashboardSub: "Log deploys, CI improvements, infra tweaks, and incidents resolved.",
+    tagline: "Make invisible reliability work visible to your team and future hiring managers.",
+    promptPlaceholder: "What deploy, CI, or alert improved?",
+    notePlaceholder: "Build time saved, region, or runbook note (optional)...",
+    sampleTitle: "Trimmed CI deploy pipeline from 9 minutes down to 3",
+    sampleNote: "Split lint and typecheck into parallel steps and enabled dependency caching.",
+    sampleTag: "Ship",
+    recapLine: "Quiet infra, reliable deploys.",
+    defaultGoal: 4,
+    tags: ["Code", "Ship", "Data", "Write", "Study"],
+    roleTags: [
+      { id: "Code", label: "Infra" },
+      { id: "Ship", label: "Deploy" },
+      { id: "Data", label: "Metrics" },
+      { id: "Write", label: "Runbook" },
+      { id: "Study", label: "Fix" },
+    ],
+    quickStarters: [
+      { label: "CI / Deploy", title: "Improved build or deploy pipeline for ", tag: "Ship" },
+      { label: "Infra change", title: "Configured or hardened infra for ", tag: "Code" },
+      { label: "Runbook", title: "Documented recovery steps for ", tag: "Write" },
+    ],
+    checklistStep2: "Add your first ops log",
+    checklistStep3: "Share your reliability log link",
+  },
+  {
+    id: "qa",
+    label: "QA & Test Engineer",
+    shortLabel: "QA",
+    category: "Engineering",
+    noun: "test note",
+    dashboardHeading: "What did you verify today",
+    dashboardSub: "Capture bugs caught, automated specs written, and release checks signed off.",
+    tagline: "Give real visibility to every regression prevented and test flow automated.",
+    promptPlaceholder: "What bug or test did you cover?",
+    notePlaceholder: "Device, browser, or severity note (optional)...",
+    sampleTitle: "Caught duplicate submit bug during mobile slow-network pass",
+    sampleNote: "Added Playwright regression coverage on 360px viewport before the release went out.",
+    sampleTag: "Study",
+    recapLine: "Catching issues before users do.",
+    defaultGoal: 5,
+    tags: ["Code", "Study", "Ship", "Data", "Write"],
+    roleTags: [
+      { id: "Code", label: "Automation" },
+      { id: "Study", label: "Bug found" },
+      { id: "Ship", label: "Sign-off" },
+      { id: "Data", label: "Coverage" },
+      { id: "Write", label: "Test plan" },
+    ],
+    quickStarters: [
+      { label: "Bug caught", title: "Caught edge-case bug in ", tag: "Study" },
+      { label: "Auto test", title: "Added automated test coverage for ", tag: "Code" },
+      { label: "Release pass", title: "Completed QA sign-off for ", tag: "Ship" },
+    ],
+    checklistStep2: "Log your first test note",
+    checklistStep3: "Share your QA proof link",
+  },
+  {
+    id: "security",
+    label: "Cybersecurity",
+    shortLabel: "Security",
+    category: "Engineering",
+    noun: "security note",
+    dashboardHeading: "What did you harden today",
+    dashboardSub: "Track audits, patches, lab walkthroughs, and policy updates cleanly.",
+    tagline: "Build a crisp, non-sensitive proof trail of audits, fixes, and security learning.",
+    promptPlaceholder: "What audit, patch, or lab ran?",
+    notePlaceholder: "Keep it high-level — zero secrets or live exploit details.",
+    sampleTitle: "Tightened session cookie flags and rotated staging keys",
+    sampleNote: "Audited auth endpoints for missing rate limits and documented the checklist for future PRs.",
+    sampleTag: "Study",
+    recapLine: "Safer systems, step by step.",
+    defaultGoal: 4,
+    tags: ["Study", "Ship", "Code", "Data", "Write"],
+    roleTags: [
+      { id: "Study", label: "Audit" },
+      { id: "Ship", label: "Patch" },
+      { id: "Code", label: "Script" },
+      { id: "Data", label: "Alert" },
+      { id: "Write", label: "Policy" },
+    ],
+    quickStarters: [
+      { label: "Audit note", title: "Audited permissions or auth flow for ", tag: "Study" },
+      { label: "Patched risk", title: "Resolved dependency or config risk in ", tag: "Ship" },
+      { label: "Security lab", title: "Completed defensive lab focused on ", tag: "Code" },
+    ],
+    checklistStep2: "Save your first security note",
+    checklistStep3: "Share your public track record",
+  },
+  {
+    id: "pm",
+    label: "Product Manager",
+    shortLabel: "Product",
+    category: "Product & Growth",
+    noun: "decision log",
+    dashboardHeading: "What moved forward today",
+    dashboardSub: "Save user calls, key specs, roadmap calls, and metrics checks in seconds.",
+    tagline: "Keep crisp proof of product thinking, user learnings, and decisions shipped.",
+    promptPlaceholder: "What spec or user call mattered?",
+    notePlaceholder: "Why it mattered or what changed next (optional)...",
+    sampleTitle: "Cut onboarding setup from 6 inputs down to 3",
+    sampleNote: "Five user calls showed people dropped off when asked for preferences before seeing their workspace.",
+    sampleTag: "Write",
+    recapLine: "Clearer bets, faster alignment.",
+    defaultGoal: 5,
+    tags: ["Write", "Study", "Data", "Sketch", "Ship"],
+    roleTags: [
+      { id: "Write", label: "Spec" },
+      { id: "Study", label: "User call" },
+      { id: "Data", label: "Metric" },
+      { id: "Sketch", label: "Wireframe" },
+      { id: "Ship", label: "Launch" },
+    ],
+    quickStarters: [
+      { label: "User call", title: "Synthesized takeaway from user call on ", tag: "Study" },
+      { label: "Spec update", title: "Scoped requirements or flow for ", tag: "Write" },
+      { label: "Metric check", title: "Reviewed launch metric for ", tag: "Data" },
+    ],
+    checklistStep2: "Add your first decision log",
+    checklistStep3: "Share your weekly product log",
   },
   {
     id: "writer",
-    label: "Writer & PM",
-    shortLabel: "Writers & PMs",
-    tagline: "Capture daily drafts, specs, user notes, and editorial threads as you think.",
-    promptPlaceholder: "Drafted a section, ran an interview, or scoped...",
-    sampleTitle: "Outlined Q1 activation spec from five user calls",
-    sampleNote: "Trimmed three redundant setup fields and moved the first win ahead of account settings.",
+    label: "Tech Writer & Content",
+    shortLabel: "Writers",
+    category: "Product & Growth",
+    noun: "draft log",
+    dashboardHeading: "What did you write today",
+    dashboardSub: "Keep daily docs, guides, editorial drafts, and research notes in one stream.",
+    tagline: "Capture daily drafts, technical docs, and editorial threads as you think.",
+    promptPlaceholder: "What draft or doc moved forward?",
+    notePlaceholder: "Audience, word count, or link note (optional)...",
+    sampleTitle: "Rewrote quickstart docs so new users finish in 3 minutes",
+    sampleNote: "Trimmed dense setup paragraphs into a clean three-step checklist with copyable commands.",
     sampleTag: "Write",
-    recapLine: "Pages drafted, decisions clarified.",
+    recapLine: "Pages drafted, ideas clarified.",
     defaultGoal: 5,
     tags: ["Write", "Study", "Ship", "Data", "Sketch"],
+    roleTags: [
+      { id: "Write", label: "Draft" },
+      { id: "Study", label: "Research" },
+      { id: "Ship", label: "Published" },
+      { id: "Data", label: "SEO / Data" },
+      { id: "Sketch", label: "Outline" },
+    ],
+    quickStarters: [
+      { label: "Drafted doc", title: "Drafted section or guide for ", tag: "Write" },
+      { label: "Published", title: "Shipped article or doc update on ", tag: "Ship" },
+      { label: "Outline", title: "Outlined structure and angle for ", tag: "Sketch" },
+    ],
+    checklistStep2: "Log your first draft win",
+    checklistStep3: "Share your writing reel link",
   },
   {
     id: "founder",
     label: "Founder & Builder",
     shortLabel: "Founders",
-    tagline: "Share real momentum with early users, mentors, and future teammates.",
-    promptPlaceholder: "Talked to a customer, launched an update, or...",
+    category: "Product & Growth",
+    noun: "milestone",
+    dashboardHeading: "What shipped today",
+    dashboardSub: "Share real momentum with early users, mentors, and future teammates.",
+    tagline: "Build honest public momentum across product, growth, and customer talks.",
+    promptPlaceholder: "What milestone shipped today?",
+    notePlaceholder: "What moved the needle today (optional)...",
     sampleTitle: "Walked three early testers through the mobile flow",
     sampleNote: "Logged two friction spots on small screens and queued the nav drawer polish right away.",
     sampleTag: "Ship",
     recapLine: "Shipping daily in the open.",
     defaultGoal: 6,
     tags: ["Ship", "Write", "UI", "Code", "Data"],
+    roleTags: [
+      { id: "Ship", label: "Launch" },
+      { id: "Write", label: "Customer" },
+      { id: "Data", label: "Growth" },
+      { id: "UI", label: "Product" },
+      { id: "Code", label: "Build" },
+    ],
+    quickStarters: [
+      { label: "Shipped", title: "Shipped improvement to ", tag: "Ship" },
+      { label: "User chat", title: "Learned from customer talk about ", tag: "Write" },
+      { label: "Growth step", title: "Tested outreach or landing change for ", tag: "Data" },
+    ],
+    checklistStep2: "Post your first milestone",
+    checklistStep3: "Share your build-in-public link",
   },
   {
     id: "student",
     label: "Student & Learner",
     shortLabel: "Students",
-    tagline: "Build proof of your 30-day sprint while mastering design, code, or analytics.",
-    promptPlaceholder: "Finished a chapter, built a lab, or solved...",
+    category: "Learning",
+    noun: "study log",
+    dashboardHeading: "What did you learn today",
+    dashboardSub: "Turn daily labs, tutorials, and practice reps into a portfolio recruiters trust.",
+    tagline: "Build proof of your learning sprint across design, code, data, or product.",
+    promptPlaceholder: "What lesson or lab finished?",
+    notePlaceholder: "One takeaway you want future-you to remember (optional)...",
     sampleTitle: "Completed first responsive CSS grid case study",
     sampleNote: "Documented mobile breakpoint decisions so future recruiters can see how I reason.",
     sampleTag: "Study",
     recapLine: "One focused session at a time.",
     defaultGoal: 5,
     tags: ["Study", "Code", "UI", "Data", "Write"],
-  },
-  {
-    id: "maker",
-    label: "Creator & Maker",
-    shortLabel: "Everyday makers",
-    tagline: "Photography, music loops, journaling, fitness, or any daily craft worth keeping.",
-    promptPlaceholder: "Captured a photo, mixed a loop, or practiced...",
-    sampleTitle: "Evening light study on handmade ceramic vessels",
-    sampleNote: "Shot ten frames near the studio window before sunset and kept the calmest composition.",
-    sampleTag: "Sketch",
-    recapLine: "Showing up for the craft.",
-    defaultGoal: 4,
-    tags: ["Sketch", "Study", "Ship", "Write", "UI"],
+    roleTags: [
+      { id: "Study", label: "Lesson" },
+      { id: "Code", label: "Lab" },
+      { id: "UI", label: "Practice" },
+      { id: "Data", label: "Project" },
+      { id: "Write", label: "Notes" },
+    ],
+    quickStarters: [
+      { label: "Finished lesson", title: "Completed lesson or chapter on ", tag: "Study" },
+      { label: "Built lab", title: "Built small practice project for ", tag: "Code" },
+      { label: "Study note", title: "Wrote summary notes covering ", tag: "Write" },
+    ],
+    checklistStep2: "Post your first study log",
+    checklistStep3: "Share your learning streak link",
   },
 ];
 
-export const ROLE_MAP: Record<UserRoleId, RoleProfile> = ROLE_PROFILES.reduce(
-  (acc, r) => {
+// Keep backward-compatible lookup including legacy "maker" ID
+const LEGACY_MAKER_PROFILE: RoleProfile = {
+  ...ROLE_PROFILES[0],
+  id: "maker",
+  label: "Creator & Maker",
+  shortLabel: "Makers",
+  category: "Learning",
+  noun: "daily frame",
+  dashboardHeading: "What did you make today",
+  dashboardSub: "Photography, music loops, journaling, or any daily craft worth keeping.",
+  tagline: "Capture daily creative practice without chasing vanity likes.",
+  sampleTitle: "Evening light study on handmade ceramic vessels",
+  sampleNote: "Shot ten frames near the studio window before sunset and kept the calmest composition.",
+  sampleTag: "Sketch",
+  recapLine: "Showing up for the craft.",
+};
+
+export const ROLE_MAP: Record<UserRoleId, RoleProfile> = {
+  ...ROLE_PROFILES.reduce((acc, r) => {
     acc[r.id] = r;
     return acc;
-  },
-  {} as Record<UserRoleId, RoleProfile>
-);
+  }, {} as Record<UserRoleId, RoleProfile>),
+  maker: LEGACY_MAKER_PROFILE,
+};
+
+export function getRoleTagLabel(role: RoleProfile, tag: Discipline): string {
+  return role.roleTags.find((t) => t.id === tag)?.label ?? tag;
+}
 
 export interface ReelNote {
   id: string;
@@ -763,7 +1103,7 @@ export function completeOnboarding(input: {
         id: `drop-${Date.now()}`,
         dayNumber: maxDay + 1,
         title: input.firstFrameTitle.trim(),
-        note: "First frame logged during onboarding. Day 1 momentum unlocked.",
+        note: `First ${roleInfo.noun} added during setup. Momentum unlocked.`,
         discipline: roleInfo.sampleTag,
         authorHandle: cleanHandle,
         authorName: input.displayName.trim() || prev.displayName,
@@ -816,6 +1156,20 @@ export function markSharedLink() {
 
 export function dismissChecklist() {
   commitState((prev) => ({ ...prev, checklistDismissed: true }));
+}
+
+export function switchRole(nextRole: UserRoleId) {
+  const info = ROLE_MAP[nextRole] ?? ROLE_MAP.designer;
+  commitState((prev) => ({
+    ...prev,
+    role: nextRole,
+    bio: info.tagline,
+    recapTitle: info.recapLine,
+    weeklyGoal: info.defaultGoal,
+    accounts: prev.accounts.map((a) =>
+      a.email === prev.currentEmail ? { ...a, role: nextRole } : a
+    ),
+  }));
 }
 
 export function updateProfile(

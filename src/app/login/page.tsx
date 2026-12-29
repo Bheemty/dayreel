@@ -7,10 +7,11 @@ import { motion, useReducedMotion } from "motion/react";
 import { Eye, EyeOff } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { loginAccount, loginDemoAccount } from "@/lib/dayreel-store";
+import { loginAccount, loginDemoAccount, useDayReelState } from "@/lib/dayreel-store";
 
 export default function LoginPage() {
   const router = useRouter();
+  const state = useDayReelState();
   const reduce = useReducedMotion();
 
   const [email, setEmail] = useState("");
@@ -26,7 +27,8 @@ export default function LoginPage() {
       return;
     }
     setError(null);
-    router.push("/app");
+    const match = state.accounts.find((a) => a.email === email.trim().toLowerCase());
+    router.push(match && !match.onboarded ? "/onboarding" : "/app");
   };
 
   const handleDemo = () => {
@@ -141,7 +143,7 @@ export default function LoginPage() {
             onClick={handleDemo}
             className="dr-btn-secondary inline-flex min-h-[52px] w-full items-center justify-center text-[0.96875rem] font-semibold"
           >
-            Try demo account (@taye)
+            Try demo workspace (switch roles inside)
           </button>
         </form>
 

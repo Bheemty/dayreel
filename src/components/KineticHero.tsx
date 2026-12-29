@@ -287,9 +287,9 @@ export function KineticHero() {
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.54, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-6 max-w-[46ch] text-[clamp(1.0625rem,1.4vw,1.25rem)] font-normal leading-[1.52] text-[var(--dr-ink-secondary)]"
+          className="mt-6 max-w-[48ch] text-[clamp(1.0625rem,1.4vw,1.25rem)] font-normal leading-[1.52] text-[var(--dr-ink-secondary)]"
         >
-          Drop one quick snapshot a day, keep an honest streak alive, and turn steady craft into a living reel.
+          Built for every tech role. Log one quick win a day — UI, code, queries, tests, specs, or notes — and turn steady work into a living reel.
         </motion.p>
 
         {/* Extended-width CTAs for stronger touch & click points */}

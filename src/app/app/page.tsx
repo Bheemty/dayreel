@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Check,
+  ChevronDown,
   FolderOpen,
   ImagePlus,
   MessageSquare,
@@ -26,31 +27,41 @@ import {
   dismissChecklist,
   getFrameImages,
   getFrameNotes,
+  getRoleTagLabel,
   markTodayComplete,
   ROLE_MAP,
+  ROLE_PROFILES,
+  switchRole,
   togglePulse,
   useDayReelState,
   useStreakFreeze,
   type Discipline,
   type ReelFrame,
+  type UserRoleId,
 } from "@/lib/dayreel-store";
 
 export default function AppFeedPage() {
   const state = useDayReelState();
   const reduce = useReducedMotion();
-  const roleInfo = ROLE_MAP[state.role] ?? ROLE_MAP.designer;
+  const roleInfo = ROLE_MAP[state.role] ?? ROLE_PROFILES[0];
 
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
   const [body, setBody] = useState("");
   const [externalUrl, setExternalUrl] = useState("");
-  const [storyOpen, setStoryOpen] = useState(false);
-  const [discipline, setDiscipline] = useState<Discipline>(roleInfo.sampleTag);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [feedView, setFeedView] = useState<"mine" | "samples">("mine");
+  const [selectedTag, setSelectedTag] = useState<Discipline>(roleInfo.sampleTag);
   const [imagesData, setImagesData] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const activeTag: Discipline = roleInfo.roleTags.some((t) => t.id === selectedTag)
+    ? selectedTag
+    : roleInfo.sampleTag;
 
   const selectedFrame = selectedId
     ? state.frames.find((f) => f.id === selectedId) ?? null
@@ -61,13 +72,15 @@ export default function AppFeedPage() {
   const best = computeBestStreak(state.streakDays);
   const weekDone = state.streakDays.slice(-7).filter(Boolean).length;
   const todayLogged = state.streakDays[state.streakDays.length - 1];
+  const myFrames = state.frames.filter((f) => f.isUserCreated);
+  const sampleFrames = state.frames.filter((f) => !f.isUserCreated);
+  const visibleFrames = feedView === "mine" ? myFrames : sampleFrames;
   const photoCount = state.frames.filter((f) => Boolean(f.image)).length;
 
-  const hasUserDrop = state.frames.some((f) => f.isUserCreated);
   const checklistItems = [
-    { label: "Pick your role & handle", done: state.onboarded, href: "/app/profile" },
-    { label: "Drop your first frame", done: hasUserDrop, href: "#composer" },
-    { label: "Share your public reel link", done: state.sharedLinkOnce, href: `/u/${state.handle}` },
+    { label: `Pick your role (${roleInfo.shortLabel})`, done: state.onboarded, href: "/app/profile" },
+    { label: roleInfo.checklistStep2, done: myFrames.length > 0, href: "#composer" },
+    { label: roleInfo.checklistStep3, done: state.sharedLinkOnce, href: `/u/${state.handle}` },
   ];
   const checklistDoneCount = checklistItems.filter((i) => i.done).length;
 
@@ -90,6 +103,14 @@ export default function AppFeedPage() {
         };
         reader.readAsDataURL(file);
       });
+    setDetailsOpen(true);
+  };
+
+  const handleRoleSwitch = (nextRole: UserRoleId) => {
+    switchRole(nextRole);
+    setRoleMenuOpen(false);
+    setFeedback(`Switched dashboard to ${ROLE_MAP[nextRole].label}.`);
+    window.setTimeout(() => setFeedback(null), 2200);
   };
 
   const submitDrop = () => {
@@ -106,40 +127,90 @@ export default function AppFeedPage() {
     };
     addFrame({
       title: cleaned,
-      note,
-      body: storyOpen ? body : undefined,
-      externalUrl: storyOpen ? externalUrl : undefined,
-      discipline,
+      note: detailsOpen ? note : undefined,
+      body: detailsOpen ? body : undefined,
+      externalUrl: detailsOpen ? externalUrl : undefined,
+      discipline: activeTag,
       images: imagesData,
-      tint: tintMap[discipline],
+      tint: tintMap[activeTag],
     });
     setTitle("");
     setNote("");
     setBody("");
     setExternalUrl("");
-    setStoryOpen(false);
+    setDetailsOpen(false);
     setImagesData([]);
+    setFeedView("mine");
     if (fileRef.current) fileRef.current.value = "";
-    setFeedback("Posted to your feed, library, and public portfolio.");
+    setFeedback(`Saved to your ${roleInfo.shortLabel} log and public reel.`);
     window.setTimeout(() => setFeedback(null), 2600);
   };
 
   return (
     <AppShell>
       <main className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 [&>*]:min-w-0">
-        {/* Left — Focused Composer & Chronological Feed */}
-        <div className="space-y-7 lg:col-span-8">
-          <div className="border-b border-[var(--dr-border)] pb-5">
-            <h1 className="font-display text-[clamp(1.85rem,3.6vw,2.5rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--dr-ink)]">
-              Hey {firstName}, ready for today&apos;s frame?
-            </h1>
-            <p className="mt-1.5 text-[0.9375rem] text-[var(--dr-ink-secondary)]">
-              {roleInfo.label} · Reminder at{" "}
-              <span className="font-mono-num">{state.reminderTime}</span>
-            </p>
-          </div>
+        {/* Left — Focused, Role-Tailored Home */}
+        <div className="space-y-6 lg:col-span-8">
+          <header className="relative border-b border-[var(--dr-border)] pb-5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setRoleMenuOpen((p) => !p)}
+                aria-expanded={roleMenuOpen}
+                aria-haspopup="menu"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-primary-soft)] px-3.5 text-[0.8125rem] font-semibold text-[var(--dr-primary)] transition-colors hover:border-[var(--dr-primary)]"
+              >
+                <span>{roleInfo.label}</span>
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${roleMenuOpen ? "rotate-180" : ""}`} />
+              </button>
+              <span className="font-mono-num text-[0.8125rem] text-[var(--dr-ink-muted)]">
+                Reminder · {state.reminderTime}
+              </span>
+            </div>
 
-          {/* Instant Drop Composer */}
+            <h1 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,2.5rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--dr-ink)]">
+              {roleInfo.dashboardHeading}, {firstName}?
+            </h1>
+            <p className="mt-1.5 text-[0.96875rem] text-[var(--dr-ink-secondary)]">
+              {roleInfo.dashboardSub}
+            </p>
+
+            {/* Instant 1-Tap Role Switcher Dropdown */}
+            <AnimatePresence>
+              {roleMenuOpen && (
+                <motion.div
+                  role="menu"
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.16 }}
+                  className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-2 shadow-[var(--dr-shadow-frame)] sm:grid-cols-3"
+                >
+                  {ROLE_PROFILES.map((r) => {
+                    const active = r.id === state.role;
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleRoleSwitch(r.id)}
+                        className={`flex min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 text-left text-[0.8125rem] font-semibold transition-colors ${
+                          active
+                            ? "bg-[var(--dr-primary)] text-[var(--dr-primary-ink)]"
+                            : "text-[var(--dr-ink)] hover:bg-[var(--dr-surface-tint)]"
+                        }`}
+                      >
+                        <span className="truncate">{r.label}</span>
+                        {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </header>
+
+          {/* Ultra-Simple 10-Second Role Composer */}
           <section
             id="composer"
             onDragOver={(e) => {
@@ -156,9 +227,27 @@ export default function AppFeedPage() {
               dragOver ? "border-[var(--dr-primary)]" : "border-[var(--dr-border)]"
             }`}
           >
-            <div className="space-y-3">
+            <div className="space-y-3.5">
+              {/* Role-Specific One-Tap Starter Chips */}
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick starters">
+                {roleInfo.quickStarters.map((starter) => (
+                  <button
+                    key={starter.label}
+                    type="button"
+                    onClick={() => {
+                      setTitle(starter.title);
+                      setSelectedTag(starter.tag);
+                    }}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-3.5 text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)] transition-colors hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-[var(--dr-primary)]" />
+                    {starter.label}
+                  </button>
+                ))}
+              </div>
+
               <label htmlFor="ws-title" className="sr-only">
-                Frame title
+                Log today&apos;s {roleInfo.noun}
               </label>
               <input
                 id="ws-title"
@@ -173,152 +262,153 @@ export default function AppFeedPage() {
                   }
                 }}
                 placeholder={roleInfo.promptPlaceholder}
-                className="font-display min-h-[50px] w-full rounded-xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-4 text-[1.0625rem] font-semibold text-[var(--dr-ink)] placeholder:font-normal placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
-              />
-              <label htmlFor="ws-note" className="sr-only">
-                Short reflection note
-              </label>
-              <textarea
-                id="ws-note"
-                rows={2}
-                maxLength={280}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                    e.preventDefault();
-                    submitDrop();
-                  }
-                }}
-                placeholder="Short summary / sub-copy shown on your feed card..."
-                className="w-full resize-none rounded-xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-4 py-3 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                className="min-h-[52px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.96875rem] font-medium text-[var(--dr-ink)] placeholder:font-normal placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
               />
 
-              {/* Optional Portfolio Story Mode Toggle */}
-              <div className="pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => setStoryOpen((prev) => !prev)}
-                  aria-expanded={storyOpen}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 text-[0.875rem] font-semibold text-[var(--dr-primary)] underline-offset-4 hover:underline"
-                >
-                  {storyOpen ? "Hide full story fields" : "+ Add full story & live link"}
-                </button>
-              </div>
-
-              <AnimatePresence>
-                {storyOpen && (
-                  <motion.div
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
-                    className="space-y-3 rounded-2xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] p-4"
-                  >
-                    <div>
-                      <label htmlFor="ws-body" className="mb-1 block text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)]">
-                        Full write-up (shown when opened as a portfolio case study)
-                      </label>
-                      <textarea
-                        id="ws-body"
-                        rows={4}
-                        maxLength={2400}
-                        value={body}
-                        onChange={(e) => setBody(e.target.value)}
-                        placeholder="Walk through the problem, what you tried, and what shipped. Separate paragraphs with a blank line..."
-                        className="w-full resize-y rounded-xl border border-[var(--dr-border)] bg-[var(--dr-surface)] px-4 py-3 text-[0.9375rem] leading-[1.6] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="ws-link" className="mb-1 block text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)]">
-                        External link (optional — live site, Figma, GitHub)
-                      </label>
-                      <input
-                        id="ws-link"
-                        type="url"
-                        value={externalUrl}
-                        onChange={(e) => setExternalUrl(e.target.value)}
-                        placeholder="https://..."
-                        className="min-h-[46px] w-full rounded-xl border border-[var(--dr-border)] bg-[var(--dr-surface)] px-4 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
-                      />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {imagesData.length > 0 && (
-                <div className="flex flex-wrap gap-2.5 pt-1">
-                  {imagesData.map((src, idx) => (
-                    <div key={idx} className="relative">
-                      <img
-                        src={src}
-                        alt={`Attached frame ${idx + 1}`}
-                        className="h-20 w-28 rounded-xl border border-[var(--dr-border)] object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setImagesData((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        aria-label={`Remove image ${idx + 1}`}
-                        className="absolute -right-2 -top-2 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] text-[var(--dr-ink)] shadow-sm"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+              {/* Role-Labeled Tags + Primary Action */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {roleInfo.tags.map((d) => {
-                    const active = discipline === d;
+                  {roleInfo.roleTags.map((t) => {
+                    const active = activeTag === t.id;
                     return (
                       <button
-                        key={d}
+                        key={t.id}
                         type="button"
-                        onClick={() => setDiscipline(d)}
-                        className={`min-h-[42px] rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors duration-150 ${
+                        onClick={() => setSelectedTag(t.id)}
+                        className={`min-h-[40px] rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors duration-150 ${
                           active
                             ? "bg-[var(--dr-ink)] text-[var(--dr-canvas)]"
                             : "bg-[var(--dr-surface-tint)] text-[var(--dr-ink-secondary)]"
                         }`}
                       >
-                        {d}
+                        {t.label}
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    id="ws-file"
-                    onChange={(e) => loadImageFiles(e.target.files)}
-                    className="sr-only"
-                  />
-                  <button
-                    type="button"
-                    onClick={submitDrop}
-                    disabled={!title.trim()}
-                    className="dr-btn-primary inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 px-6 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:order-2 sm:w-auto"
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2.25} />
-                    Post
-                  </button>
-                  <label
-                    htmlFor="ws-file"
-                    className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.9375rem] font-medium text-[var(--dr-ink)] hover:bg-[var(--dr-surface-tint)] sm:order-1 sm:w-auto"
-                  >
-                    <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
-                    {imagesData.length > 0 ? `Photos (${imagesData.length})` : "Photos"}
-                  </label>
-                </div>
+                <button
+                  type="button"
+                  onClick={submitDrop}
+                  disabled={!title.trim()}
+                  className="dr-btn-primary inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-1.5 px-6 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={2.25} />
+                  Post {roleInfo.noun}
+                </button>
               </div>
+
+              {/* Quiet Optional Expand for Photo / Summary / Full Story / Link */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--dr-border)] pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDetailsOpen((prev) => !prev)}
+                  aria-expanded={detailsOpen}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-[0.875rem] font-medium text-[var(--dr-primary)] underline-offset-4 hover:underline"
+                >
+                  {detailsOpen ? "Hide extra details" : "+ Add photo, note, or link"}
+                </button>
+                <span className="text-[0.75rem] text-[var(--dr-ink-muted)]">
+                  Optional · saves locally
+                </span>
+              </div>
+
+              <AnimatePresence>
+                {detailsOpen && (
+                  <motion.div
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18 }}
+                    className="space-y-3 rounded-2xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] p-4"
+                  >
+                    <div>
+                      <label htmlFor="ws-note" className="mb-1 block text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)]">
+                        Short context
+                      </label>
+                      <textarea
+                        id="ws-note"
+                        rows={2}
+                        maxLength={280}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder={roleInfo.notePlaceholder}
+                        className="w-full resize-none rounded-xl border border-[var(--dr-border)] bg-[var(--dr-surface)] px-4 py-2.5 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="ws-body" className="mb-1 block text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)]">
+                        Full write-up (optional case study view)
+                      </label>
+                      <textarea
+                        id="ws-body"
+                        rows={3}
+                        maxLength={2400}
+                        value={body}
+                        onChange={(e) => setBody(e.target.value)}
+                        placeholder="Walk through the problem, decision, and result..."
+                        className="w-full resize-y rounded-xl border border-[var(--dr-border)] bg-[var(--dr-surface)] px-4 py-2.5 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="ws-link" className="mb-1 block text-[0.8125rem] font-medium text-[var(--dr-ink-secondary)]">
+                          Proof link (PR, Figma, Doc, Live URL)
+                        </label>
+                        <input
+                          id="ws-link"
+                          type="url"
+                          value={externalUrl}
+                          onChange={(e) => setExternalUrl(e.target.value)}
+                          placeholder="https://..."
+                          className="min-h-[46px] w-full rounded-xl border border-[var(--dr-border)] bg-[var(--dr-surface)] px-4 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex flex-col justify-end">
+                        <input
+                          ref={fileRef}
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          id="ws-file"
+                          onChange={(e) => loadImageFiles(e.target.files)}
+                          className="sr-only"
+                        />
+                        <label
+                          htmlFor="ws-file"
+                          className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 text-[0.9375rem] font-medium text-[var(--dr-ink)] hover:bg-[var(--dr-surface-tint)]"
+                        >
+                          <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
+                          {imagesData.length > 0 ? `Screenshots (${imagesData.length})` : "Attach screenshot"}
+                        </label>
+                      </div>
+                    </div>
+                    {imagesData.length > 0 && (
+                      <div className="flex flex-wrap gap-2.5 pt-1">
+                        {imagesData.map((src, idx) => (
+                          <div key={idx} className="relative">
+                            <img
+                              src={src}
+                              alt={`Attached screenshot ${idx + 1}`}
+                              className="h-20 w-28 rounded-xl border border-[var(--dr-border)] object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setImagesData((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              aria-label={`Remove screenshot ${idx + 1}`}
+                              className="absolute -right-2 -top-2 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] text-[var(--dr-ink)] shadow-sm"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <AnimatePresence>
                 {feedback && (
@@ -337,119 +427,188 @@ export default function AppFeedPage() {
             </div>
           </section>
 
-          {/* Feed */}
-          <section className="space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--dr-ink)]">
-                Recent feed (<AnimatedCounter value={state.frames.length} />)
-              </h2>
+          {/* Clean Toggle Between My Logs & Sample Inspiration */}
+          <section className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                role="tablist"
+                aria-label="Filter dashboard feed"
+                className="grid w-full grid-cols-2 items-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] p-1 sm:inline-flex sm:w-auto"
+              >
+                {(
+                  [
+                    { id: "mine", label: `My logs (${myFrames.length})` },
+                    { id: "samples", label: "Sample reel" },
+                  ] as const
+                ).map((tab) => {
+                  const active = feedView === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => setFeedView(tab.id)}
+                      className={`relative flex min-h-[40px] w-full items-center justify-center rounded-full px-4 text-[0.875rem] font-semibold transition-colors sm:w-auto ${
+                        active ? "text-[var(--dr-primary-ink)]" : "text-[var(--dr-ink-secondary)]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="dash-feed-tab"
+                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[var(--dr-ink)]"
+                        />
+                      )}
+                      <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               <Link
                 href="/app/library"
                 className="text-[0.875rem] font-semibold text-[var(--dr-primary)] underline-offset-4 hover:underline"
               >
-                Open library
+                Open full library
               </Link>
             </div>
 
-            <AnimatePresence mode="popLayout">
-              {state.frames.slice(0, 6).map((frame) => {
-                const gallery = getFrameImages(frame);
-                return (
-                <motion.article
-                  layout
-                  key={frame.id}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-                  className="dr-frame-card overflow-hidden rounded-[20px] border border-[var(--dr-border)] bg-[var(--dr-surface)]"
-                >
-                  {gallery[0] && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(frame.id)}
-                      className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--dr-surface-tint)] text-left"
+            {feedView === "mine" && myFrames.length === 0 ? (
+              <div className="rounded-[22px] border border-dashed border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-6 sm:p-8">
+                <span className="font-mono-num text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-[var(--dr-primary)]">
+                  Example {roleInfo.label} entry
+                </span>
+                <h2 className="font-display mt-2 text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--dr-ink)]">
+                  {roleInfo.sampleTitle}
+                </h2>
+                <p className="mt-1.5 text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+                  {roleInfo.sampleNote}
+                </p>
+                <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTitle(roleInfo.sampleTitle);
+                      setNote(roleInfo.sampleNote);
+                      setSelectedTag(roleInfo.sampleTag);
+                      setDetailsOpen(true);
+                    }}
+                    className="dr-btn-primary inline-flex min-h-[46px] w-full items-center justify-center px-5 text-[0.9375rem] font-semibold sm:w-auto"
+                  >
+                    Use this starter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFeedView("samples")}
+                    className="dr-btn-secondary inline-flex min-h-[46px] w-full items-center justify-center px-5 text-[0.9375rem] font-semibold sm:w-auto"
+                  >
+                    Browse sample reel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <AnimatePresence mode="popLayout">
+                {visibleFrames.slice(0, 6).map((frame) => {
+                  const gallery = getFrameImages(frame);
+                  const displayTag = getRoleTagLabel(roleInfo, frame.discipline);
+                  return (
+                    <motion.article
+                      layout
+                      key={frame.id}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                      className="dr-frame-card overflow-hidden rounded-[20px] border border-[var(--dr-border)] bg-[var(--dr-surface)]"
                     >
-                      <img
-                        src={gallery[0]}
-                        alt={frame.title}
-                        className="dr-frame-img h-full w-full object-cover"
-                      />
-                      {gallery.length > 1 && (
-                        <span className="font-mono-num absolute bottom-3 right-3 rounded-full bg-[var(--dr-ink)] px-2.5 py-1 text-[0.75rem] font-semibold text-[var(--dr-canvas)] opacity-90">
-                          {gallery.length} photos
-                        </span>
-                      )}
-                    </button>
-                  )}
-                  <div className="p-5">
-                    <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
-                      <span className="font-semibold text-[var(--dr-primary)]">
-                        {frame.discipline}
-                      </span>
-                      <span className="font-mono-num text-[var(--dr-ink-muted)]">
-                        Day {frame.dayNumber}
-                      </span>
-                    </div>
-                    <h3 className="font-display mt-2 text-[1.1875rem] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--dr-ink)]">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(frame.id)}
-                        className="text-left hover:underline underline-offset-4"
-                      >
-                        {frame.title}
-                      </button>
-                    </h3>
-                    <p className="mt-1.5 text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
-                      {frame.note}
-                    </p>
-                    <div className="mt-4 flex items-center justify-between border-t border-[var(--dr-border)] pt-3.5 text-[0.8125rem]">
-                      <span className="text-[var(--dr-ink-muted)]">
-                        {frame.timestamp}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {frame.isUserCreated && (
-                          <button
-                            type="button"
-                            onClick={() => deleteFrame(frame.id)}
-                            aria-label="Delete frame"
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--dr-ink-muted)] hover:bg-[var(--dr-pulse-soft)] hover:text-[var(--dr-pulse-text)]"
-                          >
-                            <Trash2 className="h-4 w-4" strokeWidth={1.75} />
-                          </button>
-                        )}
+                      {gallery[0] && (
                         <button
                           type="button"
                           onClick={() => setSelectedId(frame.id)}
-                          aria-label={`Open ${getFrameNotes(frame).length} notes for ${frame.title}`}
-                          className="inline-flex min-h-[44px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-[var(--dr-border)] px-3 text-[var(--dr-ink-secondary)] hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                          className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--dr-surface-tint)] text-left"
                         >
-                          <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.9} />
-                          <span className="font-mono-num">{getFrameNotes(frame).length}</span>
+                          <img
+                            src={gallery[0]}
+                            alt={frame.title}
+                            className="dr-frame-img h-full w-full object-cover"
+                          />
+                          {gallery.length > 1 && (
+                            <span className="font-mono-num absolute bottom-3 right-3 rounded-full bg-[var(--dr-ink)] px-2.5 py-1 text-[0.75rem] font-semibold text-[var(--dr-canvas)] opacity-90">
+                              {gallery.length} photos
+                            </span>
+                          )}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => togglePulse(frame.id)}
-                          aria-pressed={frame.pulsedByMe}
-                          className={`inline-flex min-h-[44px] min-w-[52px] items-center justify-center gap-1.5 rounded-full border px-3.5 font-medium transition-colors duration-150 ${
-                            frame.pulsedByMe
-                              ? "border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] text-[var(--dr-pulse-text)]"
-                              : "border-[var(--dr-border)] text-[var(--dr-ink-secondary)]"
-                          }`}
-                        >
-                          <Sparkles className="h-3.5 w-3.5" strokeWidth={1.9} />
-                          <span className="font-mono-num">{frame.pulses}</span>
-                        </button>
+                      )}
+                      <div className="p-5">
+                        <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
+                          <span className="font-semibold text-[var(--dr-primary)]">
+                            {displayTag}
+                          </span>
+                          <span className="font-mono-num text-[var(--dr-ink-muted)]">
+                            Day {frame.dayNumber}
+                          </span>
+                        </div>
+                        <h3 className="font-display mt-2 text-[1.1875rem] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--dr-ink)]">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(frame.id)}
+                            className="text-left underline-offset-4 hover:underline"
+                          >
+                            {frame.title}
+                          </button>
+                        </h3>
+                        <p className="mt-1.5 text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+                          {frame.note}
+                        </p>
+                        <div className="mt-4 flex items-center justify-between border-t border-[var(--dr-border)] pt-3.5 text-[0.8125rem]">
+                          <span className="text-[var(--dr-ink-muted)]">
+                            {frame.timestamp}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {frame.isUserCreated && (
+                              <button
+                                type="button"
+                                onClick={() => deleteFrame(frame.id)}
+                                aria-label="Delete log"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--dr-ink-muted)] hover:bg-[var(--dr-pulse-soft)] hover:text-[var(--dr-pulse-text)]"
+                              >
+                                <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setSelectedId(frame.id)}
+                              aria-label={`Open ${getFrameNotes(frame).length} notes for ${frame.title}`}
+                              className="inline-flex min-h-[44px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-[var(--dr-border)] px-3 text-[var(--dr-ink-secondary)] hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                            >
+                              <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.9} />
+                              <span className="font-mono-num">{getFrameNotes(frame).length}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => togglePulse(frame.id)}
+                              aria-pressed={frame.pulsedByMe}
+                              className={`inline-flex min-h-[44px] min-w-[52px] items-center justify-center gap-1.5 rounded-full border px-3.5 font-medium transition-colors duration-150 ${
+                                frame.pulsedByMe
+                                  ? "border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] text-[var(--dr-pulse-text)]"
+                                  : "border-[var(--dr-border)] text-[var(--dr-ink-secondary)]"
+                              }`}
+                            >
+                              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.9} />
+                              <span className="font-mono-num">{frame.pulses}</span>
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </motion.article>
-                );
-              })}
-            </AnimatePresence>
+                    </motion.article>
+                  );
+                })}
+              </AnimatePresence>
+            )}
           </section>
         </div>
 
-        {/* Right Rail — Light, Uncluttered Summary + Navigation to Dedicated Pages */}
+        {/* Right Rail — Calm, Focused Summary */}
         <aside className="space-y-5 lg:col-span-4">
           <div className="rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6">
             <div className="flex items-center gap-4">
@@ -509,7 +668,7 @@ export default function AppFeedPage() {
             <div className="rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-[1rem] font-bold text-[var(--dr-ink)]">
-                  Setup ({checklistDoneCount}/3)
+                  Quick start ({checklistDoneCount}/3)
                 </h2>
                 <button
                   type="button"
@@ -546,7 +705,7 @@ export default function AppFeedPage() {
             </div>
           )}
 
-          {/* Clean Shortcuts to Dedicated Workspace Pages */}
+          {/* Simple Workspace Shortcuts */}
           <div className="rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-3">
             <Link
               href="/app/library"
@@ -554,10 +713,10 @@ export default function AppFeedPage() {
             >
               <span className="flex items-center gap-2.5">
                 <FolderOpen className="h-4 w-4 text-[var(--dr-primary)]" />
-                Media library
+                Archive & library
               </span>
               <span className="font-mono-num text-[0.8125rem] text-[var(--dr-ink-muted)]">
-                {photoCount} photos
+                {photoCount} media
               </span>
             </Link>
             <Link
@@ -566,7 +725,7 @@ export default function AppFeedPage() {
             >
               <span className="flex items-center gap-2.5">
                 <Users className="h-4 w-4 text-[var(--dr-primary)]" />
-                Accountability circle
+                Team & peers
               </span>
               <span className="font-mono-num text-[0.8125rem] text-[var(--dr-ink-muted)]">
                 {state.circleMembers.length} people
@@ -578,7 +737,7 @@ export default function AppFeedPage() {
             >
               <span className="flex items-center gap-2.5">
                 <Sparkles className="h-4 w-4 text-[var(--dr-primary)]" />
-                Friday recap studio
+                Weekly recap card
               </span>
               <span className="text-[0.8125rem] text-[var(--dr-ink-muted)]">PNG</span>
             </Link>
@@ -588,7 +747,7 @@ export default function AppFeedPage() {
 
       <FrameDetailOverlay
         frame={selectedFrame}
-        allFrames={state.frames}
+        allFrames={visibleFrames.length > 0 ? visibleFrames : state.frames}
         onClose={() => setSelectedId(null)}
         onSelectFrame={(f) => setSelectedId(f.id)}
       />

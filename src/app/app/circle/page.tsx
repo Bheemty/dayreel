@@ -55,7 +55,7 @@ export default function CirclePage() {
                 Accountability circle
               </h1>
               <p className="mt-1.5 text-[0.9375rem] text-[var(--dr-ink-secondary)]">
-                Keep a small high-trust group shipping together. Add or remove people anytime.
+                Keep a small group of teammates, designers, engineers, or peers shipping together.
               </p>
             </div>
             <button
