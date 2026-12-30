@@ -51,42 +51,42 @@ export default function SignupPage() {
 
   return (
     <div className="grid min-h-[100svh] grid-cols-1 bg-[var(--dr-canvas)] text-[var(--dr-ink)] lg:grid-cols-12">
-      {/* Left Studio Panel (hidden on mobile to keep signup instant) */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--dr-border)] bg-[var(--dr-surface-tint)] p-10 lg:col-span-5 lg:flex xl:p-14">
-        <div className="dr-hero-net pointer-events-none absolute inset-0 opacity-70" />
-        <Link href="/" className="relative z-10 inline-flex items-center gap-2.5">
-          <BrandMark size={30} framed />
-          <span className="font-display text-[1.25rem] font-extrabold tracking-[-0.03em]">
+      {/* Left Archival Photography Stage (hidden on mobile to keep signup instant) */}
+      <aside className="hidden flex-col justify-between bg-[#101319] p-10 text-[#F1EFE9] lg:col-span-5 lg:flex xl:p-12">
+        <Link href="/" className="inline-flex items-center gap-2.5 text-[#F1EFE9]">
+          <BrandMark size={28} framed />
+          <span className="font-display text-[1.1875rem] font-extrabold tracking-[-0.03em]">
             DayReel
           </span>
         </Link>
 
-        <div className="relative z-10 max-w-[38ch]">
-          <h2 className="font-display text-[clamp(2rem,3vw,2.75rem)] font-extrabold leading-[1.04] tracking-[-0.035em]">
+        <div className="space-y-6">
+          <div className="overflow-hidden rounded-[8px] border border-[#262C3A] bg-[#171B24]">
+            <img
+              src="/frames/frame-sketch.jpg"
+              alt="Open dot-grid sketchbook with ink layout frames"
+              className="aspect-[4/3] w-full object-cover"
+            />
+          </div>
+          <h2 className="font-editorial text-[1.85rem] italic leading-[1.16] text-[#F1EFE9]">
             Your daily proof starts with one honest frame.
           </h2>
-          <p className="mt-4 text-[1rem] leading-[1.6] text-[var(--dr-ink-secondary)]">
-            Tailored for every tech role — designers, frontend, backend, data, AI/ML, DevOps, QA, security, PMs, writers, founders, and students.
-          </p>
-
-          <ul className="mt-8 space-y-3 text-[0.9375rem] text-[var(--dr-ink-secondary)]">
+          <ul className="space-y-2.5 border-t border-[#262C3A] pt-5 text-[0.9375rem] text-[#B5BAC6]">
             {[
-              "Personalized tags for your exact discipline",
+              "Personalized tags for every tech role",
               "Forgiving streaks with two monthly freezes",
               "Auto-formatted Friday recap PNG cards",
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5">
-                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--dr-primary-soft)] text-[var(--dr-primary)]">
-                  <Check className="h-3 w-3" strokeWidth={2.75} />
-                </span>
+                <Check className="h-4 w-4 shrink-0 text-[#7FB0FF]" strokeWidth={2.5} />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative z-10 text-[0.8125rem] text-[var(--dr-ink-muted)]">
-          Interactive preview accounts are saved locally in your browser.
+        <p className="font-mono-num text-[0.75rem] text-[#808899]">
+          dayreel.app
         </p>
       </aside>
 
@@ -141,7 +141,7 @@ export default function SignupPage() {
                   if (error) setError(null);
                 }}
                 placeholder="e.g. Taye Abolarin"
-                className="min-h-[50px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                className="min-h-[48px] w-full rounded-[6px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
               />
             </div>
 
@@ -162,7 +162,7 @@ export default function SignupPage() {
                   if (error) setError(null);
                 }}
                 placeholder="you@example.com"
-                className="min-h-[50px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                className="min-h-[48px] w-full rounded-[6px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
               />
             </div>
 
@@ -184,7 +184,7 @@ export default function SignupPage() {
                     if (error) setError(null);
                   }}
                   placeholder="At least 6 characters"
-                  className="min-h-[50px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] pl-4 pr-12 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                  className="min-h-[48px] w-full rounded-[6px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] pl-4 pr-12 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
                 />
                 <button
                   type="button"

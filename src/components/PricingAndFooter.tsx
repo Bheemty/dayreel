@@ -175,8 +175,8 @@ export function PricingAndFooter() {
             return (
               <motion.div
                 key={plan.name}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={reduce ? false : { y: 14 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{
                   duration: 0.44,
@@ -233,36 +233,37 @@ export function PricingAndFooter() {
         </div>
       </section>
 
-      {/* Editorial Masthead Footer — Closing CTA + Structured Directory + Quiet Colophon */}
-      <footer className="border-t border-[var(--dr-border)] bg-[var(--dr-surface-tint)]">
-        <div className="mx-auto max-w-[1320px] px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
+      {/* Archival Obsidian Footer — clean closing statement & colophon */}
+      <footer className="bg-[#101319] text-[#F1EFE9]">
+        <div className="mx-auto max-w-[1360px] px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
           {/* Closing Call-to-Action Band */}
           <motion.div
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={reduce ? false : { y: 14 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col items-start justify-between gap-8 border-b border-[var(--dr-border-strong)] pb-12 lg:flex-row lg:items-end lg:pb-16"
+            transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+            className="flex flex-col items-start justify-between gap-8 border-b border-[#262C3A] pb-14 lg:flex-row lg:items-end lg:pb-16"
           >
             <div className="max-w-[640px]">
-              <h2 className="font-display text-[clamp(2.2rem,5.2vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-[var(--dr-ink)]">
-                One frame today. A body of work by Friday.
+              <h2 className="font-display text-[clamp(2.2rem,5vw,3.9rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-[#F1EFE9]">
+                One frame today.{" "}
+                <span className="font-editorial font-normal italic">A body of work by Friday.</span>
               </h2>
-              <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+              <p className="mt-4 max-w-[46ch] text-[1.03125rem] leading-[1.55] text-[#B5BAC6]">
                 Start locally right now with zero sign-up. Your drops, streak ring, and Friday recap card stay saved in your browser.
               </p>
             </div>
 
-            <div className="flex w-full flex-col items-stretch gap-3 sm:max-w-[500px] sm:flex-row sm:items-center">
+            <div className="flex w-full flex-col items-stretch gap-3 sm:max-w-[460px] sm:flex-row sm:items-center">
               <Link
                 href="/signup"
-                className="dr-btn-primary inline-flex min-h-[54px] w-full items-center justify-center px-8 text-[1rem] font-semibold sm:min-w-[220px] sm:flex-1"
+                className="inline-flex min-h-[50px] w-full items-center justify-center rounded-[6px] bg-[#7FB0FF] px-7 text-[0.96875rem] font-semibold text-[#101319] transition-colors hover:bg-[#9BC1FF] sm:flex-1"
               >
                 Create free account
               </Link>
               <Link
                 href="/app"
-                className="dr-btn-secondary inline-flex min-h-[54px] w-full items-center justify-center px-8 text-[1rem] font-semibold sm:min-w-[220px] sm:flex-1"
+                className="inline-flex min-h-[50px] w-full items-center justify-center rounded-[6px] border border-[#374055] bg-[#171B24] px-7 text-[0.96875rem] font-semibold text-[#F1EFE9] transition-colors hover:border-[#7FB0FF] sm:flex-1"
               >
                 Open demo app
               </Link>
@@ -272,40 +273,40 @@ export function PricingAndFooter() {
           {/* Structured Directory */}
           <div className="grid grid-cols-1 gap-10 py-10 sm:grid-cols-2 lg:grid-cols-12 lg:py-12">
             <div className="lg:col-span-6">
-              <Link href="/" className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--dr-ink)]">
-                <BrandMark size={30} framed />
+              <Link href="/" className="inline-flex min-h-[44px] items-center gap-2.5 text-[#F1EFE9]">
+                <BrandMark size={28} framed />
                 <span className="font-display text-[1.25rem] font-extrabold tracking-[-0.03em]">
                   DayReel
                 </span>
               </Link>
-              <p className="mt-3 max-w-[38ch] text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
+              <p className="mt-3 max-w-[38ch] text-[0.9375rem] leading-[1.55] text-[#939BAA]">
                 Show up daily. Turn small wins into a living reel.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-8 lg:col-span-6">
               <div>
-                <h3 className="font-display text-[0.9375rem] font-bold text-[var(--dr-ink)]">
+                <h3 className="font-display text-[0.9375rem] font-bold text-[#F1EFE9]">
                   Explore
                 </h3>
-                <ul className="mt-3 flex flex-col">
+                <ul className="mt-3 flex flex-col text-[#B5BAC6]">
                   <li>
-                    <Link href="#reel" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="#reel" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Living reel
                     </Link>
                   </li>
                   <li>
-                    <Link href="#streak" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="#streak" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Streak board
                     </Link>
                   </li>
                   <li>
-                    <Link href="#recap" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="#recap" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Recap studio
                     </Link>
                   </li>
                   <li>
-                    <Link href="#pricing" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="#pricing" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Pricing
                     </Link>
                   </li>
@@ -313,22 +314,22 @@ export function PricingAndFooter() {
               </div>
 
               <div>
-                <h3 className="font-display text-[0.9375rem] font-bold text-[var(--dr-ink)]">
+                <h3 className="font-display text-[0.9375rem] font-bold text-[#F1EFE9]">
                   Product
                 </h3>
-                <ul className="mt-3 flex flex-col">
+                <ul className="mt-3 flex flex-col text-[#B5BAC6]">
                   <li>
-                    <Link href="/app" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="/app" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Daily workspace
                     </Link>
                   </li>
                   <li>
-                    <Link href="/app#circle" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="/app/circle" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Accountability circle
                     </Link>
                   </li>
                   <li>
-                    <Link href="/u/taye" className="dr-nav-link inline-flex min-h-[44px] items-center text-[0.9375rem]">
+                    <Link href="/u/taye" className="inline-flex min-h-[42px] items-center text-[0.9375rem] hover:text-[#F1EFE9]">
                       Sample public reel
                     </Link>
                   </li>
@@ -338,7 +339,7 @@ export function PricingAndFooter() {
           </div>
 
           {/* Quiet Colophon */}
-          <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--dr-border)] pt-6 text-[0.875rem] text-[var(--dr-ink-muted)] sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-2 border-t border-[#262C3A] pt-6 text-[0.875rem] text-[#808899] sm:flex-row sm:items-center">
             <p>Interactive preview build. Sample frames and streaks are stored locally in your browser.</p>
             <p className="font-mono-num">dayreel.app</p>
           </div>

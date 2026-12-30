@@ -16,13 +16,6 @@ import {
   type ReelFrame,
 } from "@/lib/dayreel-store";
 
-const TINT_BG: Record<ReelFrame["tint"], string> = {
-  ivory: "var(--dr-surface-tint)",
-  cobalt: "var(--dr-primary-soft)",
-  coral: "var(--dr-pulse-soft)",
-  slate: "var(--dr-border)",
-};
-
 export function LivingReel() {
   const state = useDayReelState();
   const reduce = useReducedMotion();
@@ -89,163 +82,24 @@ export function LivingReel() {
   return (
     <section
       id="reel"
-      className="mx-auto w-full max-w-[1320px] scroll-mt-20 px-5 py-12 sm:px-8 sm:py-16 lg:py-20"
+      className="mx-auto w-full max-w-[1360px] scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
     >
-      {/* Inline Quick Drop Bar */}
-      <motion.div
-        id="drop-bar"
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.48, ease: [0.23, 1, 0.32, 1] }}
-        className="mx-auto mb-14 max-w-[820px] scroll-mt-24 border-y border-[var(--dr-border)] py-7 sm:mb-16 sm:py-8"
-      >
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-bold tracking-[-0.03em] text-[var(--dr-ink)]">
-            Drop a frame right now
-          </h2>
-          <span className="text-[0.875rem] text-[var(--dr-ink-muted)]">
-            Saves locally to your reel and streak
-          </span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label htmlFor="quick-drop-input" className="sr-only">
-              What did you build or learn today?
-            </label>
-            <input
-              id="quick-drop-input"
-              type="text"
-              maxLength={140}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="What did you finish today? One honest line..."
-              className="min-h-[50px] min-w-0 flex-1 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-5 text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] transition-[border-color] duration-150 focus:border-[var(--dr-primary)] focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!title.trim()}
-              className="dr-btn-primary inline-flex min-h-[50px] w-full shrink-0 items-center justify-center gap-2 px-6 text-[0.96875rem] font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2.25} />
-              Drop frame
-            </button>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2" role="group" aria-label="Discipline tag">
-              {DISCIPLINES.map((tag) => {
-                const active = discipline === tag;
-                return (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => setDiscipline(tag)}
-                    className={`min-h-[44px] rounded-full px-2 text-[0.8125rem] font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-95 sm:px-4 sm:text-[0.875rem] ${
-                      active
-                        ? "bg-[var(--dr-ink)] text-[var(--dr-canvas)]"
-                        : "border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)]"
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFile}
-                className="sr-only"
-                id="quick-drop-file"
-              />
-              <label
-                htmlFor="quick-drop-file"
-                className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] px-4 py-2 text-[0.875rem] font-medium text-[var(--dr-ink)] transition-colors duration-150 hover:bg-[var(--dr-surface-tint)] sm:w-auto"
-              >
-                <ImagePlus className="h-4 w-4" strokeWidth={1.75} />
-                {previewImg ? "Change image" : "Attach photo"}
-              </label>
-              {previewImg && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewImg(undefined);
-                    if (fileRef.current) fileRef.current.value = "";
-                  }}
-                  aria-label="Remove attached photo"
-                  className="min-h-[44px] w-full rounded-full px-4 text-[0.8125rem] font-medium text-[var(--dr-pulse-text)] underline-offset-4 hover:underline sm:w-auto"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-          </div>
-
-          <AnimatePresence>
-            {previewImg && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                className="flex items-center gap-3 pt-1"
-              >
-                <img
-                  src={previewImg}
-                  alt="Preview of image to attach"
-                  className="h-14 w-14 rounded-xl border border-[var(--dr-border)] object-cover"
-                />
-                <span className="text-[0.875rem] text-[var(--dr-ink-secondary)]">
-                  Ready to attach with your next frame.
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <AnimatePresence>
-            {toast && (
-              <motion.p
-                role="status"
-                aria-live="polite"
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="text-[0.875rem] font-medium text-[var(--dr-primary)]"
-              >
-                {toast}
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </form>
-      </motion.div>
-
-      {/* Living Reel Header & Discipline Filter */}
-      <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.46, ease: [0.23, 1, 0.32, 1] }}
-        className="mb-10 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end"
-      >
+      {/* Work Stream FIRST — Layers.to / Are.na editorial gallery rhythm on deep obsidian */}
+      <div className="mb-10 flex flex-col items-start justify-between gap-6 border-b border-[#262C3A] pb-6 lg:flex-row lg:items-end">
         <div>
-          <h2 className="font-display text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--dr-ink)]">
+          <h2 className="font-display text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-[1.03] tracking-[-0.035em] text-[#F1EFE9]">
             The living reel
           </h2>
-          <p className="mt-3 max-w-[56ch] text-[1.0625rem] text-[var(--dr-ink-secondary)]">
-            A calm chronological archive across UI, code, sketches, ships, and study notes. Sample frames stay shown until you log your own.
+          <p className="mt-2.5 max-w-[52ch] text-[1rem] text-[#B5BAC6]">
+            One chronological stream of designs, code drops, sketches, and shipped notes — click any frame for its full story and notes.
           </p>
         </div>
 
-        {/* Fully rounded auto-width pills on mobile; unified rounded-full capsule track on sm+ */}
+        {/* Clean underline discipline filter tabs */}
         <div
           role="tablist"
           aria-label="Filter reel by discipline"
-          className="flex flex-wrap items-center gap-2 sm:rounded-full sm:border sm:border-[var(--dr-border)] sm:bg-[var(--dr-surface)] sm:p-1"
+          className="flex flex-wrap items-center gap-x-5 gap-y-2"
         >
           {(["All", ...DISCIPLINES] as const).map((tab) => {
             const active = filter === tab;
@@ -256,55 +110,39 @@ export function LivingReel() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setFilter(tab)}
-                className={`relative inline-flex min-h-[44px] w-auto items-center justify-center rounded-full px-5 py-2 text-[0.875rem] font-semibold transition-colors duration-150 ${
+                className={`relative pb-2 text-[0.9rem] font-semibold transition-colors ${
                   active
-                    ? "text-[var(--dr-primary-ink)]"
-                    : "border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)] hover:text-[var(--dr-ink)] sm:border-transparent sm:bg-transparent"
+                    ? "text-[#F1EFE9]"
+                    : "text-[#808899] hover:text-[#C8CCD5]"
                 }`}
               >
+                {tab}
                 {active && (
                   <motion.span
-                    layoutId="reel-filter-pill"
+                    layoutId="reel-filter-underline"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-[var(--dr-primary)]"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#7FB0FF]"
                   />
                 )}
-                <span className="relative z-10 whitespace-nowrap">{tab}</span>
               </button>
             );
           })}
         </div>
-      </motion.div>
+      </div>
 
-      {/* Asymmetric Contact-Sheet Grid (minmax(0, 1fr) safe) */}
-      <motion.div
-        layout
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0"
-      >
-        <AnimatePresence mode="popLayout">
-            {visibleFrames.map((frame, idx) => {
-              const gallery = getFrameImages(frame);
-              return (
-            <motion.article
-              layout
-              key={frame.id}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-              transition={{
-                duration: 0.34,
-                delay: Math.min(idx * 0.03, 0.18),
-                ease: [0.23, 1, 0.32, 1],
-              }}
-              className="dr-frame-card group flex flex-col overflow-hidden rounded-[20px] border border-[var(--dr-border)] bg-[var(--dr-surface)] shadow-[var(--dr-shadow-float)]"
-            >
+      {/* Pure Archival Grid — crisp 8px corners, zero heavy shadows */}
+      <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+        {visibleFrames.map((frame) => {
+          const gallery = getFrameImages(frame);
+          return (
+            <article key={frame.id} className="dr-frame-card flex flex-col">
               <button
                 type="button"
                 onClick={() => setSelectedFrame(frame)}
-                className="relative w-full overflow-hidden text-left focus-visible:outline-offset-[-2px]"
+                className="relative w-full overflow-hidden rounded-[8px] border border-[#262C3A] bg-[#171B24] text-left focus-visible:outline-offset-[-2px]"
               >
                 {gallery[0] ? (
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--dr-surface-tint)]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden">
                     <img
                       src={gallery[0]}
                       alt={frame.title}
@@ -313,72 +151,67 @@ export function LivingReel() {
                       className="dr-frame-img h-full w-full object-cover"
                     />
                     {gallery.length > 1 && (
-                      <span className="font-mono-num absolute bottom-3 right-3 rounded-full bg-[var(--dr-ink)] px-2.5 py-1 text-[0.75rem] font-semibold text-[var(--dr-canvas)] opacity-90">
+                      <span className="font-mono-num absolute bottom-3 right-3 rounded-[4px] bg-[#101319]/90 px-2 py-0.5 text-[0.72rem] font-semibold text-[#F1EFE9]">
                         {gallery.length} photos
                       </span>
                     )}
                   </div>
                 ) : (
-                  <div
-                    className="flex aspect-[4/3] w-full flex-col justify-between p-6"
-                    style={{ backgroundColor: TINT_BG[frame.tint] }}
-                  >
-                    <span className="font-mono-num text-[0.8125rem] text-[var(--dr-ink-secondary)]">
+                  <div className="flex aspect-[4/3] w-full flex-col justify-between bg-[#1B2942] p-6">
+                    <span className="font-mono-num text-[0.8125rem] text-[#9BC1FF]">
                       Day {frame.dayNumber}
                     </span>
-                    <p className="font-editorial text-[1.85rem] italic leading-[1.15] text-[var(--dr-ink)]">
+                    <p className="font-editorial text-[1.75rem] italic leading-[1.14] text-[#F1EFE9]">
                       {frame.title}
                     </p>
                   </div>
                 )}
               </button>
 
-              <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+              <div className="flex flex-1 flex-col justify-between gap-3 pt-3.5">
                 <div>
                   <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
-                    <span className="font-medium text-[var(--dr-primary)]">
+                    <span className="font-medium text-[#7FB0FF]">
                       {frame.discipline}
                     </span>
-                    <span className="font-mono-num text-[var(--dr-ink-muted)]">
+                    <span className="font-mono-num text-[#808899]">
                       Day {frame.dayNumber}
                     </span>
                   </div>
-                  <h3 className="font-display mt-2 text-[1.125rem] font-bold leading-[1.28] tracking-[-0.02em] text-[var(--dr-ink)]">
+                  <h3 className="font-display mt-1.5 text-[1.125rem] font-bold leading-[1.25] tracking-[-0.02em] text-[#F1EFE9]">
                     <button
                       type="button"
                       onClick={() => setSelectedFrame(frame)}
-                      className="text-left hover:underline underline-offset-4"
+                      className="text-left underline-offset-4 hover:underline"
                     >
                       {frame.title}
                     </button>
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-[1.5] text-[var(--dr-ink-secondary)]">
+                  <p className="mt-1 line-clamp-2 text-[0.9rem] leading-[1.5] text-[#A8AEBC]">
                     {frame.note}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[var(--dr-border)] pt-3.5 text-[0.8125rem]">
-                  <span className="text-[var(--dr-ink-muted)]">
-                    {frame.timestamp}
-                  </span>
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between border-t border-[#262C3A] pt-3 text-[0.8125rem]">
+                  <span className="text-[#808899]">{frame.timestamp}</span>
+                  <div className="flex items-center gap-1.5">
                     {frame.isUserCreated && (
                       <button
                         type="button"
                         onClick={() => deleteFrame(frame.id)}
                         aria-label="Delete frame"
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--dr-ink-muted)] transition-colors duration-150 hover:bg-[var(--dr-pulse-soft)] hover:text-[var(--dr-pulse-text)]"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[#808899] hover:bg-[#2E1F1D] hover:text-[#F07963]"
                       >
-                        <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => setSelectedFrame(frame)}
                       aria-label={`Open ${getFrameNotes(frame).length} notes for ${frame.title}`}
-                      className="inline-flex min-h-[44px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] px-3 text-[var(--dr-ink-secondary)] transition-colors duration-150 hover:border-[var(--dr-border-strong)] hover:text-[var(--dr-ink)]"
+                      className="inline-flex min-h-[38px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] border border-[#262C3A] bg-[#171B24] px-2.5 text-[#C8CCD5] hover:border-[#374055]"
                     >
-                      <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.9} />
+                      <MessageSquare className="h-3.5 w-3.5" />
                       <span className="font-mono-num">{getFrameNotes(frame).length}</span>
                     </button>
                     <button
@@ -386,23 +219,108 @@ export function LivingReel() {
                       onClick={() => togglePulse(frame.id)}
                       aria-pressed={frame.pulsedByMe}
                       aria-label={`${frame.pulsedByMe ? "Remove pulse from" : "Send pulse to"} ${frame.title}`}
-                      className={`inline-flex min-h-[44px] min-w-[52px] items-center justify-center gap-1.5 rounded-full border px-3.5 font-medium transition-[transform,background-color,border-color,color] duration-150 active:scale-95 ${
+                      className={`inline-flex min-h-[38px] min-w-[48px] items-center justify-center gap-1.5 rounded-[6px] border px-2.5 font-medium transition-colors ${
                         frame.pulsedByMe
-                          ? "border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] text-[var(--dr-pulse-text)]"
-                          : "border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)] hover:border-[var(--dr-border-strong)]"
+                          ? "border-[#F07963] bg-[#2E1F1D] text-[#F07963]"
+                          : "border-[#262C3A] bg-[#171B24] text-[#C8CCD5] hover:border-[#374055]"
                       }`}
                     >
-                      <Sparkles className="h-3.5 w-3.5" strokeWidth={1.9} />
+                      <Sparkles className="h-3.5 w-3.5" />
                       <span className="font-mono-num">{frame.pulses}</span>
                     </button>
                   </div>
                 </div>
               </div>
-            </motion.article>
-              );
-            })}
-        </AnimatePresence>
-      </motion.div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Slim Inline Quick Drop Strip — tucked quietly beneath the stream */}
+      <div
+        id="drop-bar"
+        className="mt-16 scroll-mt-24 border-t border-[#262C3A] pt-10"
+      >
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-display text-[1.375rem] font-bold tracking-[-0.025em] text-[#F1EFE9]">
+            Add a frame to test the reel
+          </h3>
+          <span className="text-[0.875rem] text-[#808899]">
+            Saves locally to your browser
+          </span>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label htmlFor="quick-drop-input" className="sr-only">
+              What did you finish today?
+            </label>
+            <input
+              id="quick-drop-input"
+              type="text"
+              maxLength={140}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="What did you build or learn today? One honest line..."
+              className="min-h-[48px] min-w-0 flex-1 rounded-[8px] border border-[#374055] bg-[#171B24] px-4 text-[#F1EFE9] placeholder:text-[#808899] focus:border-[#7FB0FF] focus:outline-none"
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFile}
+              className="sr-only"
+              id="quick-drop-file"
+            />
+            <label
+              htmlFor="quick-drop-file"
+              className="inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-[#374055] bg-[#171B24] px-4 text-[0.875rem] font-medium text-[#F1EFE9] hover:border-[#7FB0FF] sm:w-auto"
+            >
+              <ImagePlus className="h-4 w-4" />
+              {previewImg ? "Photo ready" : "Attach photo"}
+            </label>
+            <button
+              type="submit"
+              disabled={!title.trim()}
+              className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#7FB0FF] px-6 text-[0.9375rem] font-semibold text-[#101319] transition-colors hover:bg-[#9BC1FF] disabled:opacity-45 sm:w-auto"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.25} />
+              Drop frame
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {DISCIPLINES.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setDiscipline(tag)}
+                className={`rounded-[6px] border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors ${
+                  discipline === tag
+                    ? "border-[#7FB0FF] bg-[#1B2942] text-[#F1EFE9]"
+                    : "border-[#262C3A] bg-transparent text-[#939BAA] hover:text-[#F1EFE9]"
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+
+          <AnimatePresence>
+            {toast && (
+              <motion.p
+                role="status"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="text-[0.875rem] font-medium text-[#7FB0FF]"
+              >
+                {toast}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </form>
+      </div>
 
       <FrameDetailOverlay
         frame={liveSelected}

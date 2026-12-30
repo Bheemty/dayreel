@@ -95,7 +95,7 @@ export default function ProfilePage() {
         </header>
 
         {/* Profile Photo Card */}
-        <section className="flex flex-col items-start justify-between gap-5 rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6 sm:flex-row sm:items-center">
+        <section className="flex flex-col items-start justify-between gap-5 rounded-[10px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--dr-border-strong)] bg-[var(--dr-primary-soft)] font-display text-[1.5rem] font-extrabold text-[var(--dr-primary)]">
               {state.avatarUrl ? (
@@ -152,7 +152,7 @@ export default function ProfilePage() {
         {/* Editable Details Form */}
         <form
           onSubmit={handleSave}
-          className="space-y-6 rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6"
+          className="space-y-6 rounded-[10px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6"
         >
           <h2 className="font-display text-[1.25rem] font-bold">
             Personal details
@@ -320,7 +320,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Subscription Plan Preview Card */}
-        <section className="space-y-4 rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6">
+        <section className="space-y-4 border-t border-[var(--dr-border-strong)] pt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h2 className="font-display text-[1.1875rem] font-bold">
@@ -345,7 +345,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => setDayReelPlan(key)}
                   aria-pressed={active}
-                  className={`flex flex-col items-start justify-between gap-2.5 rounded-2xl border p-4 text-left transition-colors ${
+                  className={`flex flex-col items-start justify-between gap-2.5 rounded-[8px] border p-4 text-left transition-colors ${
                     active
                       ? "border-[var(--dr-primary)] bg-[var(--dr-primary-soft)]"
                       : "border-[var(--dr-border)] bg-[var(--dr-canvas)] hover:border-[var(--dr-border-strong)]"
@@ -372,7 +372,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Account & Website Escape Route */}
-        <section className="space-y-4 rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6">
+        <section className="space-y-4 border-t border-[var(--dr-border-strong)] pt-8">
           <h2 className="font-display text-[1.1875rem] font-bold">
             Account
           </h2>

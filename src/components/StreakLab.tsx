@@ -38,8 +38,8 @@ export function StreakLab() {
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14 [&>*]:min-w-0">
         {/* Left — Animated SVG Streak Ring */}
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={reduce ? false : { y: 14 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.48, ease: [0.23, 1, 0.32, 1] }}
           className="flex flex-col items-center lg:col-span-5 lg:items-start"
@@ -156,13 +156,13 @@ export function StreakLab() {
 
         {/* Right — Interactive 42-Day Contribution Grid */}
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={reduce ? false : { y: 14 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.52, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
           className="lg:col-span-7"
         >
-          <div className="rounded-[24px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-3.5 shadow-[var(--dr-shadow-float)] sm:p-8">
+          <div className="rounded-[12px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-4 sm:p-7">
             <div className="mb-5 flex items-baseline justify-between gap-4 sm:mb-6">
               <h3 className="font-display text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--dr-ink)]">
                 Six-week check-in board
@@ -197,7 +197,7 @@ export function StreakLab() {
                         ? `Today, ${done ? "logged" : "not logged"}`
                         : `${daysAgo} days ago, ${done ? "logged" : "not logged"}`
                     }
-                    className={`group relative flex min-h-[44px] w-full items-center justify-center rounded-[12px] border text-[0.8125rem] font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-92 sm:aspect-square ${
+                    className={`group relative flex min-h-[44px] w-full items-center justify-center rounded-[6px] border text-[0.8125rem] font-medium transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] active:scale-92 sm:aspect-square ${
                       done
                         ? "border-[var(--dr-primary)] bg-[var(--dr-primary)] text-[var(--dr-primary-ink)]"
                         : "border-[var(--dr-border)] bg-[var(--dr-surface-tint)] text-[var(--dr-ink-muted)]"

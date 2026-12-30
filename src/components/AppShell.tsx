@@ -146,7 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href={`/u/${state.handle}`}
-              className="hidden min-h-[40px] items-center gap-1 whitespace-nowrap rounded-full px-3 text-[0.875rem] font-medium text-[var(--dr-ink-secondary)] transition-colors hover:bg-[var(--dr-surface-tint)] hover:text-[var(--dr-ink)] lg:inline-flex"
+              className="hidden min-h-[40px] items-center gap-1 whitespace-nowrap rounded-[6px] px-3 text-[0.875rem] font-medium text-[var(--dr-ink-secondary)] transition-colors hover:bg-[var(--dr-surface-tint)] hover:text-[var(--dr-ink)] lg:inline-flex"
             >
               <span>Public reel</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-75" strokeWidth={2} />
@@ -161,7 +161,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/app/profile"
               aria-label={`Open profile for ${state.displayName}`}
-              className="hidden h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[var(--dr-primary-soft)] font-display text-[0.75rem] font-extrabold text-[var(--dr-primary)] ring-1 ring-[var(--dr-border-strong)] transition-[transform,box-shadow] hover:ring-[var(--dr-primary)] lg:inline-flex lg:items-center lg:justify-center"
+              className="hidden h-9 w-9 shrink-0 overflow-hidden rounded-[6px] bg-[var(--dr-primary-soft)] font-display text-[0.75rem] font-extrabold text-[var(--dr-primary)] ring-1 ring-[var(--dr-border-strong)] transition-[transform,box-shadow] hover:ring-[var(--dr-primary)] lg:inline-flex lg:items-center lg:justify-center"
             >
               {state.avatarUrl ? (
                 <img
@@ -180,7 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMenuOpen((p) => !p)}
               aria-label={menuOpen ? "Close workspace menu" : "Open workspace menu"}
               aria-expanded={menuOpen}
-              className="relative z-[60] inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink)] lg:hidden"
+              className="relative z-[60] inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink)] lg:hidden"
             >
               <span className="relative block h-3 w-5" aria-hidden="true">
                 <motion.span
@@ -411,7 +411,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[48px] min-w-[58px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 text-[0.72rem] transition-colors duration-150 ${
+              className={`relative flex min-h-[48px] min-w-[58px] flex-col items-center justify-center gap-0.5 rounded-[6px] px-2.5 text-[0.72rem] transition-colors duration-150 ${
                 active
                   ? "bg-[var(--dr-primary-soft)] font-semibold text-[var(--dr-primary)]"
                   : "font-medium text-[var(--dr-ink-muted)]"

@@ -84,7 +84,7 @@ export default function CirclePage() {
           </header>
 
           <div className="grid grid-cols-2 gap-4 sm:max-w-[340px]">
-            <div className="rounded-2xl border border-[var(--dr-border)] bg-[var(--dr-surface)] p-4">
+            <div className="rounded-[8px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-4">
               <div className="text-[1.75rem] font-semibold leading-none">
                 <AnimatedCounter value={state.circleMembers.length} />
               </div>
@@ -102,7 +102,7 @@ export default function CirclePage() {
             </div>
           </div>
 
-          <ul className="divide-y divide-[var(--dr-border)] rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] px-5 sm:px-6">
+          <ul className="divide-y divide-[var(--dr-border)] border-b border-[var(--dr-border)]">
             {state.circleMembers.length === 0 ? (
               <li className="py-12 text-center text-[0.9375rem] text-[var(--dr-ink-muted)]">
                 Your circle is empty. Add someone on the right to stay accountable.
@@ -167,7 +167,7 @@ export default function CirclePage() {
         <aside className="lg:col-span-4">
           <form
             onSubmit={handleAdd}
-            className="space-y-4 rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6"
+            className="space-y-4 rounded-[10px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6"
           >
             <h2 className="font-display text-[1.1875rem] font-bold">
               Add a member

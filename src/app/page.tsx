@@ -1,6 +1,5 @@
 import { Navbar } from "@/components/Navbar";
 import { KineticHero } from "@/components/KineticHero";
-import { DisciplineMarquee } from "@/components/DisciplineMarquee";
 import { LivingReel } from "@/components/LivingReel";
 import { RoleShowcase } from "@/components/RoleShowcase";
 import { WebMobileShowcase } from "@/components/WebMobileShowcase";
@@ -14,12 +13,17 @@ export default function HomePage() {
       <Navbar variant="landing" />
       <main>
         <KineticHero />
-        <DisciplineMarquee />
-        <LivingReel />
+        <div className="w-full bg-[#101319] text-[#F1EFE9]">
+          <LivingReel />
+        </div>
         <RoleShowcase />
+        <div className="w-full bg-[var(--dr-surface-tint)]">
+          <StreakLab />
+        </div>
         <WebMobileShowcase />
-        <StreakLab />
-        <RecapStudio />
+        <div className="w-full bg-[var(--dr-surface)]">
+          <RecapStudio />
+        </div>
         <PricingAndFooter />
       </main>
     </div>

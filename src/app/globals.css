@@ -37,10 +37,10 @@
   --dr-font-editorial: var(--font-instrument-serif), Georgia, serif;
   --dr-font-mono: var(--font-roboto-mono), ui-monospace, monospace;
 
-  --dr-radius-sm: 10px;
-  --dr-radius-md: 16px;
-  --dr-radius-lg: 24px;
-  --dr-radius-pill: 9999px;
+  --dr-radius-sm: 6px;
+  --dr-radius-md: 10px;
+  --dr-radius-lg: 14px;
+  --dr-radius-pill: 8px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

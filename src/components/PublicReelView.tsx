@@ -112,7 +112,7 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
         </header>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap items-center gap-2 sm:rounded-full sm:border sm:border-[var(--dr-border)] sm:bg-[var(--dr-surface)] sm:p-1">
+          <div className="dr-rail-scroll flex flex-nowrap gap-6 overflow-x-auto border-b border-[var(--dr-border)]">
             {(["All", ...DISCIPLINES] as const).map((tab) => {
               const active = filter === tab;
               return (
@@ -120,20 +120,20 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
                   key={tab}
                   type="button"
                   onClick={() => setFilter(tab)}
-                  className={`relative inline-flex min-h-[44px] w-auto items-center justify-center rounded-full px-5 py-2 text-[0.875rem] font-semibold transition-colors duration-150 ${
+                  className={`relative shrink-0 whitespace-nowrap pb-3 text-[0.9375rem] font-semibold transition-colors duration-150 ${
                     active
-                      ? "text-[var(--dr-primary-ink)]"
-                      : "border border-[var(--dr-border)] bg-[var(--dr-surface)] text-[var(--dr-ink-secondary)] hover:text-[var(--dr-ink)] sm:border-transparent sm:bg-transparent"
+                      ? "text-[var(--dr-ink)]"
+                      : "text-[var(--dr-ink-muted)] hover:text-[var(--dr-ink)]"
                   }`}
                 >
+                  {tab}
                   {active && (
                     <motion.span
-                      layoutId="pub-filter-pill"
+                      layoutId="pub-filter-underline"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--dr-primary)]"
+                      className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[var(--dr-primary)]"
                     />
                   )}
-                  <span className="relative z-10 whitespace-nowrap">{tab}</span>
                 </button>
               );
             })}
@@ -154,7 +154,7 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
               <article
                 id={frame.id}
                 key={frame.id}
-                className="dr-frame-card flex flex-col overflow-hidden rounded-[20px] border border-[var(--dr-border)] bg-[var(--dr-surface)] shadow-[var(--dr-shadow-float)]"
+                className="dr-frame-card flex flex-col overflow-hidden rounded-[8px] border border-[var(--dr-border)] bg-[var(--dr-surface)]"
               >
                 <button
                   type="button"
