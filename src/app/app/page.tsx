@@ -30,10 +30,11 @@ import {
   getAllRoles,
   getFrameImages,
   getFrameNotes,
-  getFrameTagDisplay,
+  getFrameTags,
   getRoleProfile,
   getSuggestedTagsForRole,
   markTodayComplete,
+  suggestRoles,
   switchRole,
   togglePulse,
   useDayReelState,
@@ -58,9 +59,11 @@ export default function AppFeedPage() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [newRoleDraft, setNewRoleDraft] = useState("");
+  const [roleSuggestOpen, setRoleSuggestOpen] = useState(false);
+  const roleMatches = suggestRoles(newRoleDraft, 8);
   const [feedView, setFeedView] = useState<"mine" | "samples">("mine");
   const [selectedTag, setSelectedTag] = useState<Discipline>(roleInfo.sampleTag);
-  const [selectedTagLabel, setSelectedTagLabel] = useState<string>("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [tagQuery, setTagQuery] = useState("");
   const [tagMenuOpen, setTagMenuOpen] = useState(false);
   const [imagesData, setImagesData] = useState<string[]>([]);
@@ -72,10 +75,10 @@ export default function AppFeedPage() {
   const activeTag: Discipline = roleInfo.roleTags.some((t) => t.id === selectedTag)
     ? selectedTag
     : roleInfo.sampleTag;
-  const activeTagLabel =
-    selectedTagLabel.trim() ||
-    roleInfo.roleTags.find((t) => t.id === activeTag)?.label ||
-    activeTag;
+  const fallbackTagLabel =
+    roleInfo.roleTags.find((t) => t.id === activeTag)?.label || activeTag;
+  const effectiveTags =
+    selectedTags.length > 0 ? selectedTags : [fallbackTagLabel];
 
   const filteredTagSuggestions = suggestedTags
     .filter((opt) => {
@@ -83,11 +86,21 @@ export default function AppFeedPage() {
       if (!q) return true;
       return opt.label.toLowerCase().includes(q) || opt.id.toLowerCase().includes(q);
     })
-    .slice(0, 8);
+    .slice(0, 10);
+
+  const toggleTagSelection = (label: string, id?: Discipline) => {
+    const clean = label.trim();
+    if (!clean) return;
+    if (id) setSelectedTag(id);
+    setSelectedTags((prev) => {
+      const exists = prev.some((t) => t.toLowerCase() === clean.toLowerCase());
+      if (exists) return prev.filter((t) => t.toLowerCase() !== clean.toLowerCase());
+      return [...prev, clean].slice(0, 8);
+    });
+  };
 
   const pickTagOption = (opt: RoleTagOption) => {
-    setSelectedTag(opt.id);
-    setSelectedTagLabel(opt.label);
+    toggleTagSelection(opt.label, opt.id);
     setTagQuery("");
     setTagMenuOpen(false);
   };
@@ -95,8 +108,11 @@ export default function AppFeedPage() {
   const commitCustomTag = (raw: string) => {
     const clean = addCustomTag(raw);
     if (!clean) return;
-    setSelectedTag(activeTag);
-    setSelectedTagLabel(clean);
+    setSelectedTags((prev) =>
+      prev.some((t) => t.toLowerCase() === clean.toLowerCase())
+        ? prev
+        : [...prev, clean].slice(0, 8)
+    );
     setTagQuery("");
     setTagMenuOpen(false);
   };
@@ -148,7 +164,7 @@ export default function AppFeedPage() {
     const nextInfo = getRoleProfile(state, nextRole);
     switchRole(nextRole);
     setSelectedTag(nextInfo.sampleTag);
-    setSelectedTagLabel("");
+    setSelectedTags([]);
     setRoleMenuOpen(false);
     setFeedback(`Switched dashboard to ${nextInfo.label}.`);
     window.setTimeout(() => setFeedback(null), 2200);
@@ -161,8 +177,9 @@ export default function AppFeedPage() {
     const created = createCustomRole(clean);
     switchRole(created.id);
     setSelectedTag(created.sampleTag);
-    setSelectedTagLabel("");
+    setSelectedTags([]);
     setNewRoleDraft("");
+    setRoleSuggestOpen(false);
     setRoleMenuOpen(false);
     setFeedback(`Created & switched to ${created.label}.`);
     window.setTimeout(() => setFeedback(null), 2400);
@@ -186,7 +203,8 @@ export default function AppFeedPage() {
       body: detailsOpen ? body : undefined,
       externalUrl: detailsOpen ? externalUrl : undefined,
       discipline: activeTag,
-      tagLabel: activeTagLabel,
+      tagLabel: effectiveTags[0],
+      tags: effectiveTags,
       images: imagesData,
       tint: tintMap[activeTag],
     });
@@ -194,7 +212,7 @@ export default function AppFeedPage() {
     setNote("");
     setBody("");
     setExternalUrl("");
-    setSelectedTagLabel("");
+    setSelectedTags([]);
     setTagQuery("");
     setDetailsOpen(false);
     setImagesData([]);
@@ -267,16 +285,49 @@ export default function AppFeedPage() {
                   </div>
                   <form
                     onSubmit={handleAddRoleInline}
-                    className="flex flex-col gap-2 border-t border-[var(--dr-border)] pt-2 sm:flex-row"
+                    className="relative flex flex-col gap-2 border-t border-[var(--dr-border)] pt-2 sm:flex-row"
                   >
-                    <input
-                      type="text"
-                      maxLength={40}
-                      value={newRoleDraft}
-                      onChange={(e) => setNewRoleDraft(e.target.value)}
-                      placeholder="Add a custom role (e.g. SRE, Motion Designer)..."
-                      className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-3.5 text-[0.875rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
-                    />
+                    <div className="relative min-w-0 flex-1">
+                      <input
+                        type="text"
+                        maxLength={40}
+                        value={newRoleDraft}
+                        onFocus={() => setRoleSuggestOpen(true)}
+                        onBlur={() => window.setTimeout(() => setRoleSuggestOpen(false), 140)}
+                        onChange={(e) => {
+                          setNewRoleDraft(e.target.value);
+                          setRoleSuggestOpen(true);
+                        }}
+                        placeholder="Type any role (e.g. photo, graphic, video, SRE)..."
+                        className="min-h-[42px] w-full rounded-[8px] border border-[var(--dr-border)] bg-[var(--dr-canvas)] px-3.5 text-[0.875rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                      />
+                      {roleSuggestOpen && roleMatches.length > 0 && (
+                        <div className="absolute left-0 right-0 z-40 mt-1 max-h-[200px] overflow-y-auto rounded-[10px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-1 shadow-[var(--dr-shadow-frame)]">
+                          {roleMatches.map((suggestion) => (
+                            <button
+                              key={suggestion}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                const created = createCustomRole(suggestion);
+                                switchRole(created.id);
+                                setSelectedTag(created.sampleTag);
+                                setSelectedTags([]);
+                                setNewRoleDraft("");
+                                setRoleSuggestOpen(false);
+                                setRoleMenuOpen(false);
+                                setFeedback(`Switched dashboard to ${created.label}.`);
+                                window.setTimeout(() => setFeedback(null), 2400);
+                              }}
+                              className="flex min-h-[38px] w-full items-center justify-between rounded-[6px] px-3 text-left text-[0.8125rem] font-medium text-[var(--dr-ink)] hover:bg-[var(--dr-primary-soft)] hover:text-[var(--dr-primary)]"
+                            >
+                              <span>{suggestion}</span>
+                              <span className="text-[0.7rem] text-[var(--dr-ink-muted)]">Select</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <button
                       type="submit"
                       disabled={!newRoleDraft.trim()}
@@ -346,49 +397,61 @@ export default function AppFeedPage() {
                 className="min-h-[52px] w-full rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.96875rem] font-medium text-[var(--dr-ink)] placeholder:font-normal placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
               />
 
-              {/* Role-Specific Suggested Tags + Type-Ahead Custom Tag Input */}
+              {/* Role-Specific Multi-Select Tags + Live Type-Ahead Search */}
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {suggestedTags.slice(0, 7).map((t) => {
-                    const active =
-                      activeTagLabel.toLowerCase() === t.label.toLowerCase();
+                  {suggestedTags.slice(0, 8).map((t) => {
+                    const active = selectedTags.some(
+                      (s) => s.toLowerCase() === t.label.toLowerCase()
+                    );
                     return (
                       <button
                         key={t.label}
                         type="button"
-                        onClick={() => pickTagOption(t)}
-                        className={`min-h-[38px] rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors duration-150 ${
+                        aria-pressed={active}
+                        onClick={() => toggleTagSelection(t.label, t.id)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] px-3 text-[0.8125rem] font-semibold transition-colors duration-150 ${
                           active
-                            ? "bg-[var(--dr-ink)] text-[var(--dr-canvas)]"
+                            ? "bg-[var(--dr-primary)] text-[var(--dr-primary-ink)]"
                             : "bg-[var(--dr-surface-tint)] text-[var(--dr-ink-secondary)] hover:text-[var(--dr-ink)]"
                         }`}
                       >
-                        {t.label}
+                        <span>{t.label}</span>
+                        {active && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
                       </button>
                     );
                   })}
 
-                  {/* Show selected custom tag chip if outside top 7 */}
-                  {activeTagLabel &&
-                    !suggestedTags
-                      .slice(0, 7)
-                      .some(
-                        (t) =>
-                          t.label.toLowerCase() === activeTagLabel.toLowerCase()
-                      ) && (
-                      <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--dr-ink)] px-3.5 text-[0.8125rem] font-semibold text-[var(--dr-canvas)]">
-                        {activeTagLabel}
+                  {/* Show extra selected tags outside the top 8 */}
+                  {selectedTags
+                    .filter(
+                      (lbl) =>
+                        !suggestedTags
+                          .slice(0, 8)
+                          .some((t) => t.label.toLowerCase() === lbl.toLowerCase())
+                    )
+                    .map((lbl) => (
+                      <span
+                        key={lbl}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] bg-[var(--dr-primary)] px-3 text-[0.8125rem] font-semibold text-[var(--dr-primary-ink)]"
+                      >
+                        {lbl}
                         <button
                           type="button"
-                          onClick={() => setSelectedTagLabel("")}
-                          aria-label={`Remove tag ${activeTagLabel}`}
-                          className="opacity-75 hover:opacity-100"
+                          onClick={() => toggleTagSelection(lbl)}
+                          aria-label={`Remove tag ${lbl}`}
+                          className="opacity-80 hover:opacity-100"
                         >
                           <X className="h-3 w-3" />
                         </button>
                       </span>
-                    )}
+                    ))}
                 </div>
+                {selectedTags.length > 0 && (
+                  <p className="font-mono-num text-[0.75rem] text-[var(--dr-ink-muted)]">
+                    {selectedTags.length} tag{selectedTags.length === 1 ? "" : "s"} selected — click more to multi-select
+                  </p>
+                )}
 
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                   {/* Live Type-Ahead Tag Search / Custom Tag Creator */}
@@ -693,7 +756,6 @@ export default function AppFeedPage() {
               <AnimatePresence mode="popLayout">
                 {visibleFrames.slice(0, 6).map((frame) => {
                   const gallery = getFrameImages(frame);
-                  const displayTag = getFrameTagDisplay(frame, roleInfo);
                   return (
                     <motion.article
                       layout
@@ -723,10 +785,17 @@ export default function AppFeedPage() {
                       )}
                       <div className="p-5">
                         <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
-                          <span className="font-semibold text-[var(--dr-primary)]">
-                            {displayTag}
-                          </span>
-                          <span className="font-mono-num text-[var(--dr-ink-muted)]">
+                          <div className="flex flex-wrap gap-1.5">
+                            {getFrameTags(frame, roleInfo).map((tg) => (
+                              <span
+                                key={tg}
+                                className="rounded-[4px] bg-[var(--dr-primary-soft)] px-2 py-0.5 text-[0.72rem] font-semibold text-[var(--dr-primary)]"
+                              >
+                                {tg}
+                              </span>
+                            ))}
+                          </div>
+                          <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">
                             Day {frame.dayNumber}
                           </span>
                         </div>

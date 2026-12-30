@@ -21,7 +21,7 @@ import {
   deleteFrameNote,
   getFrameImages,
   getFrameNotes,
-  getFrameTagDisplay,
+  getFrameTags,
   getRoleProfile,
   QUICK_NOTE_PRESETS,
   togglePulse,
@@ -185,9 +185,16 @@ export function FrameDetailOverlay({
               </button>
 
               <div className="hidden items-center gap-3 text-[0.875rem] sm:flex">
-                <span className="font-semibold text-[var(--dr-primary)]">
-                  {getFrameTagDisplay(frame, roleInfo)}
-                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {getFrameTags(frame, roleInfo).map((tg) => (
+                    <span
+                      key={tg}
+                      className="rounded-[4px] bg-[var(--dr-primary-soft)] px-2 py-0.5 text-[0.75rem] font-semibold text-[var(--dr-primary)]"
+                    >
+                      {tg}
+                    </span>
+                  ))}
+                </div>
                 <span className="font-mono-num text-[var(--dr-ink-muted)]">
                   Day {frame.dayNumber}
                 </span>
@@ -234,10 +241,15 @@ export function FrameDetailOverlay({
             {/* Body Content */}
             <div className="flex-1 px-5 py-7 sm:px-10 sm:py-10 lg:px-14">
               {/* Mobile Meta */}
-              <div className="mb-3 flex flex-wrap items-center gap-3 text-[0.8125rem] sm:hidden">
-                <span className="font-semibold text-[var(--dr-primary)]">
-                  {getFrameTagDisplay(frame, roleInfo)}
-                </span>
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-[0.8125rem] sm:hidden">
+                {getFrameTags(frame, roleInfo).map((tg) => (
+                  <span
+                    key={tg}
+                    className="rounded-[4px] bg-[var(--dr-primary-soft)] px-2 py-0.5 text-[0.72rem] font-semibold text-[var(--dr-primary)]"
+                  >
+                    {tg}
+                  </span>
+                ))}
                 <span className="font-mono-num text-[var(--dr-ink-muted)]">
                   Day {frame.dayNumber}
                 </span>

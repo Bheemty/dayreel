@@ -18,7 +18,7 @@ export default function HomePage() {
         <KineticHero />
         <DayReelJourney />
         <RoleShowcase />
-        <div className="w-full bg-[#101319] text-[#F1EFE9]">
+        <div className="w-full border-y border-[var(--dr-border)] bg-[var(--dr-surface)]">
           <LivingReel />
         </div>
         <div className="w-full bg-[var(--dr-surface-tint)]">

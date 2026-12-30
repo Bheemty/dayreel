@@ -12,6 +12,7 @@ import {
   createCustomRole,
   getAllRoles,
   getRoleProfile,
+  suggestRoles,
   useDayReelState,
   type UserRoleId,
 } from "@/lib/dayreel-store";
@@ -41,6 +42,8 @@ function OnboardingContent() {
   const [role, setRole] = useState<UserRoleId>(initialRole);
   const [addingCustom, setAddingCustom] = useState(false);
   const [customRoleName, setCustomRoleName] = useState("");
+  const [roleSuggestOpen, setRoleSuggestOpen] = useState(false);
+  const roleMatches = suggestRoles(customRoleName, 8);
   const [displayName, setDisplayName] = useState(state.displayName || "");
   const [handle, setHandle] = useState(state.handle || "");
   const [weeklyGoal, setWeeklyGoal] = useState(
@@ -219,23 +222,86 @@ function OnboardingContent() {
                     >
                       What role do you work in?
                     </label>
-                    <div className="flex flex-col gap-2.5 sm:flex-row">
-                      <input
-                        id="ob-custom-role"
-                        type="text"
-                        autoFocus
-                        maxLength={40}
-                        value={customRoleName}
-                        onChange={(e) => setCustomRoleName(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && customRoleName.trim()) {
-                            e.preventDefault();
-                            confirmCustomRole();
-                          }
-                        }}
-                        placeholder="e.g. Motion Designer, Blockchain Engineer, SRE..."
-                        className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
-                      />
+                    <div className="relative flex flex-col gap-2.5 sm:flex-row">
+                      <div className="relative min-w-0 flex-1">
+                        <input
+                          id="ob-custom-role"
+                          type="text"
+                          autoFocus
+                          maxLength={40}
+                          value={customRoleName}
+                          onFocus={() => setRoleSuggestOpen(true)}
+                          onBlur={() => window.setTimeout(() => setRoleSuggestOpen(false), 150)}
+                          onChange={(e) => {
+                            setCustomRoleName(e.target.value);
+                            setRoleSuggestOpen(true);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && customRoleName.trim()) {
+                              e.preventDefault();
+                              confirmCustomRole();
+                            } else if (e.key === "Escape") {
+                              setRoleSuggestOpen(false);
+                            }
+                          }}
+                          placeholder="Type a role (e.g. photo, design, video, SRE)..."
+                          className="min-h-[48px] w-full rounded-[8px] border border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] px-4 text-[0.9375rem] text-[var(--dr-ink)] placeholder:text-[var(--dr-ink-muted)] focus:border-[var(--dr-primary)] focus:outline-none"
+                        />
+                        <AnimatePresence>
+                          {roleSuggestOpen && (roleMatches.length > 0 || customRoleName.trim()) && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -4 }}
+                              transition={{ duration: 0.14 }}
+                              role="listbox"
+                              aria-label="Suggested roles"
+                              className="absolute left-0 right-0 z-30 mt-1.5 max-h-[240px] overflow-y-auto rounded-[10px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-1.5 shadow-[var(--dr-shadow-frame)]"
+                            >
+                              {roleMatches.map((suggestion) => (
+                                <button
+                                  key={suggestion}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={customRoleName.toLowerCase() === suggestion.toLowerCase()}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    const created = createCustomRole(suggestion);
+                                    setRole(created.id);
+                                    setWeeklyGoal(created.defaultGoal);
+                                    setCustomRoleName("");
+                                    setAddingCustom(false);
+                                    setRoleSuggestOpen(false);
+                                  }}
+                                  className="flex min-h-[42px] w-full items-center justify-between rounded-[6px] px-3 text-left text-[0.875rem] font-medium text-[var(--dr-ink)] hover:bg-[var(--dr-primary-soft)] hover:text-[var(--dr-primary)]"
+                                >
+                                  <span>{suggestion}</span>
+                                  <span className="text-[0.72rem] text-[var(--dr-ink-muted)]">
+                                    Tailored tags
+                                  </span>
+                                </button>
+                              ))}
+                              {customRoleName.trim() &&
+                                !roleMatches.some(
+                                  (m) => m.toLowerCase() === customRoleName.trim().toLowerCase()
+                                ) && (
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      confirmCustomRole();
+                                      setRoleSuggestOpen(false);
+                                    }}
+                                    className="mt-0.5 flex min-h-[42px] w-full items-center gap-1.5 rounded-[6px] border-t border-[var(--dr-border)] px-3 pt-1 text-left text-[0.875rem] font-semibold text-[var(--dr-primary)] hover:bg-[var(--dr-primary-soft)]"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                    Use &ldquo;{customRoleName.trim()}&rdquo;
+                                  </button>
+                                )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                       <button
                         type="button"
                         onClick={confirmCustomRole}
@@ -246,12 +312,24 @@ function OnboardingContent() {
                       </button>
                     </div>
                     {customRoleName.trim() && (
-                      <p className="mt-2.5 text-[0.8125rem] text-[var(--dr-ink-secondary)]">
-                        Dashboard prompt preview:{" "}
-                        <strong className="font-semibold text-[var(--dr-ink)]">
-                          &ldquo;{buildCustomRoleProfile(customRoleName).dashboardHeading}?&rdquo;
-                        </strong>
-                      </p>
+                      <div className="mt-3 space-y-2">
+                        <p className="text-[0.8125rem] text-[var(--dr-ink-secondary)]">
+                          Dashboard prompt preview:{" "}
+                          <strong className="font-semibold text-[var(--dr-ink)]">
+                            &ldquo;{buildCustomRoleProfile(customRoleName).dashboardHeading}?&rdquo;
+                          </strong>
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {buildCustomRoleProfile(customRoleName).roleTags.slice(0, 6).map((t) => (
+                            <span
+                              key={t.label}
+                              className="rounded-[6px] bg-[var(--dr-primary-soft)] px-2.5 py-0.5 text-[0.72rem] font-semibold text-[var(--dr-primary)]"
+                            >
+                              {t.label}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </motion.div>
                 )}

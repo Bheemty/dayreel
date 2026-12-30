@@ -10,7 +10,7 @@ import {
   ALL_DISCIPLINES,
   deleteFrame,
   getFrameImages,
-  getFrameTagDisplay,
+  getFrameTags,
   getRoleProfile,
   getRoleTagLabel,
   useDayReelState,
@@ -197,8 +197,15 @@ export default function LibraryPage() {
                 </button>
                 <div className="flex items-center justify-between gap-2 p-4">
                   <div className="min-w-0">
-                    <div className="text-[0.75rem] font-semibold text-[var(--dr-primary)]">
-                      {getFrameTagDisplay(frame, roleInfo)}
+                    <div className="flex flex-wrap gap-1">
+                      {getFrameTags(frame, roleInfo).map((tg) => (
+                        <span
+                          key={tg}
+                          className="rounded-[4px] bg-[var(--dr-primary-soft)] px-1.5 py-0.5 text-[0.68rem] font-semibold text-[var(--dr-primary)]"
+                        >
+                          {tg}
+                        </span>
+                      ))}
                     </div>
                     <h2 className="font-display truncate text-[0.96875rem] font-bold">
                       {frame.title}

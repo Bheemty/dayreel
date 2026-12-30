@@ -675,11 +675,72 @@ export function buildCustomRoleProfile(rawName: string): RoleProfile {
   ];
   let sampleTag: Discipline = "Ship";
 
-  if (/design|motion|brand|3d|illustrat|ux|ui|graphic|visual/.test(lower)) {
+  if (/photo|camera|shoot|retouch|light/.test(lower)) {
+    category = "Design";
+    noun = "photo drop";
+    dashboardHeading = "What did you shoot or edit today";
+    baseTags = [
+      { id: "UI", label: "Shot" },
+      { id: "Sketch", label: "Lighting" },
+      { id: "UI", label: "Color Grade" },
+      { id: "Study", label: "Retouch" },
+      { id: "Ship", label: "Client Set" },
+      { id: "UI", label: "RAW" },
+      { id: "Study", label: "Portrait" },
+      { id: "Sketch", label: "Editorial" },
+      { id: "Study", label: "Lens Study" },
+      { id: "UI", label: "Product Shot" },
+      { id: "Ship", label: "Gallery" },
+      { id: "Write", label: "BTS" },
+    ];
+    starters = [
+      { label: "Photo set", title: "Shot and selected frames for ", tag: "UI" },
+      { label: "Color grade", title: "Graded and retouched selects from ", tag: "Study" },
+      { label: "Lighting test", title: "Tested natural/studio lighting on ", tag: "Sketch" },
+    ];
+    sampleTag = "UI";
+  } else if (/video|film|cinema|editor|reel|motion|vfx|animat/.test(lower)) {
+    category = "Design";
+    noun = "cut log";
+    dashboardHeading = "What did you cut or render today";
+    baseTags = [
+      { id: "Ship", label: "Edit" },
+      { id: "UI", label: "Color Grade" },
+      { id: "Sketch", label: "Storyboard" },
+      { id: "UI", label: "Motion" },
+      { id: "Study", label: "Sound Design" },
+      { id: "Ship", label: "Render" },
+      { id: "UI", label: "Transitions" },
+      { id: "Study", label: "Pacing" },
+      { id: "Ship", label: "Client Cut" },
+      { id: "Write", label: "Script" },
+      { id: "UI", label: "VFX" },
+      { id: "Ship", label: "Published" },
+    ];
+    starters = [
+      { label: "Rough cut", title: "Assembled rough cut and pacing for ", tag: "Ship" },
+      { label: "Motion shot", title: "Animated sequence or transition for ", tag: "UI" },
+      { label: "Sound & grade", title: "Polished color grade and audio on ", tag: "Study" },
+    ];
+    sampleTag = "Ship";
+  } else if (/design|brand|3d|illustrat|ux|ui|graphic|visual|creative/.test(lower)) {
     category = "Design";
     noun = "design drop";
     dashboardHeading = "What did you craft today";
-    baseTags = ROLE_SUGGESTED_TAGS.designer.slice(0, 8);
+    baseTags = [
+      { id: "UI", label: "Visual" },
+      { id: "Sketch", label: "Concept" },
+      { id: "UI", label: "Typography" },
+      { id: "UI", label: "Brand System" },
+      { id: "UI", label: "Layout" },
+      { id: "Sketch", label: "Mockup" },
+      { id: "Study", label: "Critique" },
+      { id: "UI", label: "Color Study" },
+      { id: "Ship", label: "Client Draft" },
+      { id: "UI", label: "Illustration" },
+      { id: "UI", label: "Figma" },
+      { id: "Ship", label: "Handoff" },
+    ];
     starters = ROLE_PROFILES[0].quickStarters;
     sampleTag = "UI";
   } else if (/data|bi|sql|analytic|scientist|economist|research/.test(lower)) {
@@ -772,7 +833,7 @@ export function buildCustomRoleProfile(rawName: string): RoleProfile {
     recapLine: `Steady ${shortLabel.toLowerCase()} progress, every week.`,
     defaultGoal: 5,
     tags: Array.from(new Set(baseTags.map((t) => t.id))),
-    roleTags: baseTags.slice(0, 5),
+    roleTags: baseTags.slice(0, 12),
     quickStarters: starters,
     checklistStep2: `Post your first ${noun}`,
     checklistStep3: `Share your ${shortLabel} proof link`,
@@ -783,6 +844,83 @@ export function buildCustomRoleProfile(rawName: string): RoleProfile {
 export function getAllRoles(state: Pick<DayReelState, "customRoles">): RoleProfile[] {
   const custom = Array.isArray(state.customRoles) ? state.customRoles : [];
   return [...ROLE_PROFILES, ...custom];
+}
+
+export const ROLE_SUGGESTION_CATALOG: string[] = [
+  "Photographer",
+  "Photo Editor",
+  "Product Photographer",
+  "Portrait Photographer",
+  "Fashion Photographer",
+  "Retoucher",
+  "Videographer",
+  "Video Editor",
+  "Cinematographer",
+  "Graphic Designer",
+  "Brand Designer",
+  "UI/UX Designer",
+  "Product Designer",
+  "Motion Designer",
+  "Visual Designer",
+  "3D Artist",
+  "Illustrator",
+  "Art Director",
+  "Creative Director",
+  "Web Designer",
+  "Frontend Developer",
+  "Backend Developer",
+  "Full-Stack Engineer",
+  "Mobile Developer",
+  "iOS Developer",
+  "Android Developer",
+  "Game Developer",
+  "Software Engineer",
+  "AI Engineer",
+  "Machine Learning Engineer",
+  "Data Analyst",
+  "Data Scientist",
+  "Analytics Engineer",
+  "DevOps Engineer",
+  "Cloud Architect",
+  "Site Reliability Engineer (SRE)",
+  "QA Engineer",
+  "Cybersecurity Analyst",
+  "Blockchain Developer",
+  "Product Manager",
+  "Project Manager",
+  "UX Researcher",
+  "Copywriter",
+  "Technical Writer",
+  "Content Creator",
+  "Social Media Manager",
+  "Brand Strategist",
+  "Digital Marketer",
+  "SEO Specialist",
+  "Growth Marketer",
+  "Community Manager",
+  "Architect",
+  "Interior Designer",
+  "Fashion Designer",
+  "Music Producer",
+  "Audio Engineer",
+  "Podcaster",
+  "Founder",
+  "Entrepreneur",
+  "Educator",
+  "Student",
+];
+
+export function suggestRoles(query: string, limit = 8): string[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return ROLE_SUGGESTION_CATALOG.slice(0, limit);
+  const starts: string[] = [];
+  const contains: string[] = [];
+  for (const role of ROLE_SUGGESTION_CATALOG) {
+    const lower = role.toLowerCase();
+    if (lower.startsWith(q)) starts.push(role);
+    else if (lower.includes(q)) contains.push(role);
+  }
+  return [...starts, ...contains].slice(0, limit);
 }
 
 export function getRoleProfile(
@@ -826,6 +964,13 @@ export function getFrameTagDisplay(frame: ReelFrame, role: RoleProfile): string 
   return getRoleTagLabel(role, frame.discipline);
 }
 
+export function getFrameTags(frame: ReelFrame, role: RoleProfile): string[] {
+  if (Array.isArray(frame.tags) && frame.tags.length > 0) {
+    return frame.tags.filter((t) => Boolean(t && t.trim()));
+  }
+  return [getFrameTagDisplay(frame, role)];
+}
+
 export interface ReelNote {
   id: string;
   authorName: string;
@@ -852,6 +997,7 @@ export interface ReelFrame {
   highlights?: string[];
   discipline: Discipline;
   tagLabel?: string;
+  tags?: string[];
   authorHandle: string;
   authorName: string;
   timestamp: string;
@@ -1705,6 +1851,7 @@ export function addFrame(input: {
   highlights?: string[];
   discipline: Discipline;
   tagLabel?: string;
+  tags?: string[];
   image?: string;
   images?: string[];
   tint?: ReelFrame["tint"];
@@ -1734,7 +1881,16 @@ export function addFrame(input: {
         ? input.highlights
         : undefined,
     discipline: input.discipline,
-    tagLabel: input.tagLabel?.trim() || undefined,
+    tagLabel:
+      input.tagLabel?.trim() ||
+      (input.tags && input.tags[0]?.trim()) ||
+      undefined,
+    tags:
+      input.tags && input.tags.length > 0
+        ? Array.from(new Set(input.tags.map((t) => t.trim()).filter(Boolean)))
+        : input.tagLabel?.trim()
+        ? [input.tagLabel.trim()]
+        : undefined,
     authorHandle: state.handle,
     authorName: state.displayName,
     timestamp: "Just now",

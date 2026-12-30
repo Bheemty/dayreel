@@ -11,7 +11,7 @@ import {
   DISCIPLINES,
   getFrameImages,
   getFrameNotes,
-  getFrameTagDisplay,
+  getFrameTags,
   getRoleProfile,
   markSharedLink,
   togglePulse,
@@ -190,11 +190,18 @@ export function PublicReelView({ routeHandle }: { routeHandle: string }) {
 
                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                   <div>
-                    <div className="flex items-center justify-between text-[0.8125rem]">
-                      <span className="font-medium text-[var(--dr-primary)]">
-                        {getFrameTagDisplay(frame, roleInfo)}
-                      </span>
-                      <span className="font-mono-num text-[var(--dr-ink-muted)]">
+                    <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
+                      <div className="flex flex-wrap gap-1.5">
+                        {getFrameTags(frame, roleInfo).map((tg) => (
+                          <span
+                            key={tg}
+                            className="rounded-[4px] bg-[var(--dr-primary-soft)] px-2 py-0.5 text-[0.72rem] font-semibold text-[var(--dr-primary)]"
+                          >
+                            {tg}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">
                         Day {frame.dayNumber}
                       </span>
                     </div>
