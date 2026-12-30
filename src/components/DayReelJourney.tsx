@@ -40,8 +40,8 @@ const FILM_FRAMES = [
     code: "04",
     day: "THURSDAY",
     title: "Show real proof of craft",
-    note: "Drop screenshots, shipped PR links, and studio studies directly into your public timeline.",
-    src: "/mockups/dayreel-01-apparel.jpg",
+    note: "Drop material studies, shipped PR links, and studio objects directly into your public timeline.",
+    src: "/frames/frame-ceramic.jpg",
     accent: "#F07963",
   },
   {
@@ -49,7 +49,7 @@ const FILM_FRAMES = [
     day: "FRIDAY",
     title: "Auto-format your recap",
     note: "Your whole week compiles into one shareable 1080×1350 story PNG in one tap.",
-    src: "/mockups/dayreel-07-notebook-mug.jpg",
+    src: "/frames/frame-journal.jpg",
     accent: "#7FB0FF",
   },
 ];
@@ -80,7 +80,7 @@ export function DayReelJourney() {
     >
       {/* Desktop Sticky Horizontal 35mm Filmstrip Scroll (lg+) */}
       {!reduce ? (
-        <div className="hidden h-[260vh] lg:block">
+        <div className="hidden h-[195vh] lg:block">
           <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-10 pt-24">
             <div className="mx-auto flex w-full max-w-[1360px] items-end justify-between px-8">
               <div>

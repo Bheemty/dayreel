@@ -5,37 +5,6 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowRight } from "lucide-react";
 
-const ARCHIVE_STRIP = [
-  {
-    src: "/frames/frame-sketch.jpg",
-    alt: "Open dot-grid sketchbook with ink layout frames",
-    label: "Wireframe study",
-    day: "Day 42",
-    shift: -14,
-  },
-  {
-    src: "/frames/frame-swatches.jpg",
-    alt: "Warm ivory, cobalt, and terracotta paper swatches on stone",
-    label: "Color tokens",
-    day: "Day 41",
-    shift: 18,
-  },
-  {
-    src: "/frames/frame-desk.jpg",
-    alt: "Sunlit wooden studio desk with laptop, notebook, and cobalt mug",
-    label: "Morning sprint",
-    day: "Day 40",
-    shift: -10,
-  },
-  {
-    src: "/frames/frame-architecture.jpg",
-    alt: "Sunlit warm plaster spiral curve casting crisp shadows",
-    label: "Form reference",
-    day: "Day 39",
-    shift: 22,
-  },
-];
-
 export function KineticHero() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
@@ -99,43 +68,131 @@ export function KineticHero() {
         </motion.div>
       </motion.div>
 
-      {/* Parallax 4-Column Contact Sheet */}
+      {/* Diverse 4-Medium Proof-of-Work Contact Sheet (Code, UI, Photo, Writing — zero repeats with #journey) */}
       <motion.div
         style={{ y: stripY }}
         className="mt-14 border-t border-[var(--dr-border)] pt-6 lg:mt-16"
       >
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5 [&>*]:min-w-0">
-          {ARCHIVE_STRIP.map((item, idx) => (
-            <motion.a
-              key={item.day}
-              href="#reel"
-              initial={reduce ? false : { y: 20 }}
-              animate={{ y: 0 }}
-              transition={{
-                duration: 0.5,
-                delay: 0.1 + idx * 0.06,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              whileHover={reduce ? undefined : { y: -6 }}
-              className="dr-frame-card group flex flex-col"
-            >
-              <div className="overflow-hidden rounded-[8px] border border-[var(--dr-border)] bg-[var(--dr-surface-tint)] shadow-[var(--dr-shadow-float)]">
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  className="dr-frame-img aspect-[4/5] w-full object-cover sm:aspect-[4/4]"
-                />
+          {/* Card 1 — Real Code Diff Artifact */}
+          <motion.a
+            href="#reel"
+            initial={reduce ? false : { y: 20 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={reduce ? undefined : { y: -6 }}
+            className="dr-frame-card group flex flex-col"
+          >
+            <div className="flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-[8px] border border-[#262C3A] bg-[#101319] p-4 text-left font-mono-num text-[0.72rem] leading-[1.6] text-[#C8CCD5] shadow-[var(--dr-shadow-float)] sm:aspect-[4/4]">
+              <div className="flex items-center justify-between gap-2 border-b border-[#262C3A] pb-2 text-[0.65rem] sm:text-[0.68rem]">
+                <span className="truncate text-[#7FB0FF]">useTagSearch.ts</span>
+                <span className="shrink-0 whitespace-nowrap text-[#6EE7B7]">+24 −6</span>
               </div>
-              <div className="mt-2.5 flex items-baseline justify-between gap-2 text-[0.8125rem]">
-                <span className="truncate font-semibold text-[var(--dr-ink)]">
-                  {item.label}
-                </span>
-                <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">
-                  {item.day}
-                </span>
+              <div className="my-auto space-y-1.5 overflow-hidden text-[0.66rem] sm:text-[0.72rem]">
+                <div className="truncate text-[#808899]">const match = (q) =&gt;</div>
+                <div className="truncate rounded-[4px] bg-[#173026] px-1.5 py-0.5 text-[#86EFAC] sm:px-2">
+                  + filter(t =&gt; fuzzy(t, q))
+                </div>
+                <div className="truncate rounded-[4px] bg-[#173026] px-1.5 py-0.5 text-[#86EFAC] sm:px-2">
+                  + .slice(0, 8)
+                </div>
+                <div className="hidden truncate rounded-[4px] bg-[#2E1E1B] px-2 py-0.5 text-[#FCA5A5] line-through opacity-75 sm:block">
+                  - return exactMatch(q)
+                </div>
+                <div className="hidden truncate text-[#C8CCD5] sm:block">  return selectedTags;</div>
               </div>
-            </motion.a>
-          ))}
+              <div className="flex items-center gap-1.5 border-t border-[#262C3A] pt-2 text-[0.65rem] text-[#939BAA]">
+                <span className="h-2 w-2 rounded-full bg-[#7FB0FF]" />
+                <span>Shipped · 2m ago</span>
+              </div>
+            </div>
+            <div className="mt-2.5 flex items-baseline justify-between gap-2 text-[0.8125rem]">
+              <span className="truncate font-semibold text-[var(--dr-ink)]">TypeScript PR</span>
+              <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">Day 42</span>
+            </div>
+          </motion.a>
+
+          {/* Card 2 — Real UI Token System Artifact */}
+          <motion.a
+            href="#reel"
+            initial={reduce ? false : { y: 20 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={reduce ? undefined : { y: -6 }}
+            className="dr-frame-card group flex flex-col"
+          >
+            <div className="flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-4 text-left shadow-[var(--dr-shadow-float)] sm:aspect-[4/4]">
+              <div className="flex items-center justify-between border-b border-[var(--dr-border)] pb-2 text-[0.68rem]">
+                <span className="font-mono-num font-semibold text-[var(--dr-primary)]">TOKENS v2.4</span>
+                <span className="font-mono-num text-[var(--dr-ink-muted)]">4pt grid</span>
+              </div>
+              <div className="my-auto grid grid-cols-3 gap-2">
+                <div className="aspect-square rounded-[6px] border border-[var(--dr-border)] bg-[#F6F3EC]" />
+                <div className="aspect-square rounded-[6px] bg-[#1D4ED8]" />
+                <div className="aspect-square rounded-[6px] bg-[#E85D4A]" />
+                <div className="aspect-square rounded-[6px] bg-[#101319]" />
+                <div className="aspect-square rounded-[6px] bg-[#E7EFFE]" />
+                <div className="aspect-square rounded-[6px] bg-[#EFEBE1]" />
+              </div>
+              <div className="space-y-1.5 border-t border-[var(--dr-border)] pt-2">
+                <div className="h-2 w-4/5 rounded-full bg-[var(--dr-ink)]/85" />
+                <div className="h-1.5 w-3/5 rounded-full bg-[var(--dr-border-strong)]" />
+              </div>
+            </div>
+            <div className="mt-2.5 flex items-baseline justify-between gap-2 text-[0.8125rem]">
+              <span className="truncate font-semibold text-[var(--dr-ink)]">Design system</span>
+              <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">Day 41</span>
+            </div>
+          </motion.a>
+
+          {/* Card 3 — Architectural Light Study */}
+          <motion.a
+            href="#reel"
+            initial={reduce ? false : { y: 20 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={reduce ? undefined : { y: -6 }}
+            className="dr-frame-card group flex flex-col"
+          >
+            <div className="overflow-hidden rounded-[8px] border border-[var(--dr-border)] bg-[var(--dr-surface-tint)] shadow-[var(--dr-shadow-float)]">
+              <img
+                src="/frames/frame-architecture.jpg"
+                alt="Sunlit warm plaster spiral curve casting crisp shadows"
+                className="dr-frame-img aspect-[4/5] w-full object-cover sm:aspect-[4/4]"
+              />
+            </div>
+            <div className="mt-2.5 flex items-baseline justify-between gap-2 text-[0.8125rem]">
+              <span className="truncate font-semibold text-[var(--dr-ink)]">Form reference</span>
+              <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">Day 40</span>
+            </div>
+          </motion.a>
+
+          {/* Card 4 — Editorial Writing Pull-Quote Artifact */}
+          <motion.a
+            href="#reel"
+            initial={reduce ? false : { y: 20 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.5, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={reduce ? undefined : { y: -6 }}
+            className="dr-frame-card group flex flex-col"
+          >
+            <div className="flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-[8px] border border-[#1740B5] bg-[#1D4ED8] p-4 text-left text-[#F6F3EC] shadow-[var(--dr-shadow-float)] sm:aspect-[4/4]">
+              <div className="font-mono-num text-[0.68rem] uppercase tracking-[0.06em] text-[#C9D8F7]">
+                Field note · Essay
+              </div>
+              <p className="font-editorial text-[clamp(1.05rem,1.5vw,1.35rem)] italic leading-[1.28]">
+                &ldquo;Small daily proofs outlive every polished case study you never ship.&rdquo;
+              </p>
+              <div className="flex items-center justify-between border-t border-white/20 pt-2 font-mono-num text-[0.66rem] text-[#E8EEF9]">
+                <span>340 words</span>
+                <span>#Writing</span>
+              </div>
+            </div>
+            <div className="mt-2.5 flex items-baseline justify-between gap-2 text-[0.8125rem]">
+              <span className="truncate font-semibold text-[var(--dr-ink)]">Product note</span>
+              <span className="font-mono-num shrink-0 text-[var(--dr-ink-muted)]">Day 39</span>
+            </div>
+          </motion.a>
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-[var(--dr-border)] pt-4 text-[0.875rem] text-[var(--dr-ink-muted)] sm:flex-row sm:items-center sm:justify-between">

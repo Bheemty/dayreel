@@ -24,10 +24,10 @@ export default function HomePage() {
         <div className="w-full bg-[var(--dr-surface-tint)]">
           <StreakLab />
         </div>
-        <WebMobileShowcase />
         <div className="w-full bg-[var(--dr-surface)]">
           <RecapStudio />
         </div>
+        <WebMobileShowcase />
         <MobileAppSection />
         <FaqSection />
         <PricingAndFooter />
