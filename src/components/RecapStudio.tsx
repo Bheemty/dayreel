@@ -445,8 +445,8 @@ export function RecapStudio() {
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14 [&>*]:min-w-0">
         {/* Left — Controls */}
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={reduce ? false : { y: 16 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.48, ease: [0.23, 1, 0.32, 1] }}
           className="flex flex-col lg:col-span-5"
@@ -569,8 +569,8 @@ export function RecapStudio() {
 
         {/* Right — Editorial Contact-Sheet Poster Card Preview */}
         <motion.div
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={reduce ? false : { y: 18 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.54, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
           onPointerMove={handleCardMove}

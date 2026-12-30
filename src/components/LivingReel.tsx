@@ -148,8 +148,6 @@ export function LivingReel() {
                     <img
                       src={gallery[0]}
                       alt={frame.title}
-                      loading="lazy"
-                      decoding="async"
                       className="dr-frame-img h-full w-full object-cover"
                     />
                     {gallery.length > 1 && (

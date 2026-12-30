@@ -340,8 +340,12 @@ export function PricingAndFooter() {
 
           {/* Quiet Colophon */}
           <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--dr-border-strong)] pt-6 text-[0.875rem] text-[var(--dr-ink-muted)] sm:flex-row sm:items-center">
-            <p>Interactive preview build. Sample frames and streaks are stored locally in your browser.</p>
-            <p className="font-mono-num">dayreel.app</p>
+            <p>© {new Date().getFullYear()} DayReel. Show up daily, leave proof behind.</p>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link href="/privacy" className="hover:text-[var(--dr-ink)]">Privacy</Link>
+              <Link href="/terms" className="hover:text-[var(--dr-ink)]">Terms</Link>
+              <span className="font-mono-num">dayreel.app</span>
+            </div>
           </div>
         </div>
       </footer>

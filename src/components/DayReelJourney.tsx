@@ -1,14 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 
 const FILM_FRAMES = [
@@ -56,156 +50,116 @@ const FILM_FRAMES = [
 
 export function DayReelJourney() {
   const reduce = useReducedMotion();
-  const trackRef = useRef<HTMLElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ["start start", "end end"],
-  });
-
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    setActiveIdx(Math.min(4, Math.max(0, Math.floor(v * 4.99))));
-  });
-
-  const panX = useTransform(scrollYProgress, [0, 1], ["0%", "-64%"]);
-  const barScale = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
+  useEffect(() => {
+    if (reduce) return;
+    const t = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % FILM_FRAMES.length);
+    }, 5200);
+    return () => window.clearInterval(t);
+  }, [reduce]);
 
   return (
     <section
-      ref={trackRef}
       id="journey"
-      aria-label="Scroll through a week on DayReel"
+      aria-label="A week on DayReel"
       className="relative w-full scroll-mt-16 border-y border-[var(--dr-border)] bg-[var(--dr-surface-tint)] text-[var(--dr-ink)]"
     >
-      {/* Desktop Sticky Horizontal 35mm Filmstrip Scroll (lg+) */}
-      {!reduce ? (
-        <div className="hidden h-[195vh] lg:block">
-          <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-10 pt-24">
-            <div className="mx-auto flex w-full max-w-[1360px] items-end justify-between px-8">
-              <div>
-                <div className="font-mono-num text-[0.875rem] font-semibold text-[var(--dr-primary)]">
-                  A week in frames · 0{activeIdx + 1} / 05
-                </div>
-                <h2 className="font-display mt-2 text-[clamp(2.25rem,3.8vw,3.3rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-[var(--dr-ink)]">
-                  Scroll through how momentum builds.
-                </h2>
-              </div>
-              <Link
-                href="/app"
-                className="dr-btn-primary inline-flex min-h-[46px] shrink-0 items-center gap-2 px-5 text-[0.9375rem] font-semibold"
-              >
-                Open workspace
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+      {/* Interactive Zero-Dead-Space Week Contact Sheet */}
+      <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+        <div className="flex flex-col items-start justify-between gap-6 border-b border-[var(--dr-border-strong)] pb-6 lg:flex-row lg:items-end">
+          <div>
+            <p className="font-mono-num text-[0.8125rem] font-semibold text-[var(--dr-primary)]">
+              A week in frames · 0{activeIdx + 1} / 05
+            </p>
+            <h2 className="font-display mt-2 text-[clamp(2rem,3.8vw,3.1rem)] font-extrabold leading-[1.03] tracking-[-0.035em] text-[var(--dr-ink)]">
+              How daily momentum compounds.
+            </h2>
+          </div>
 
-            {/* Perforated 35mm Horizontal Film Track */}
-            <div className="relative my-auto w-full border-y border-[var(--dr-border-strong)] bg-[var(--dr-canvas)] py-6">
-              {/* Sprocket top */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none mb-5 flex justify-between gap-4 px-4 opacity-45"
-              >
-                {Array.from({ length: 28 }).map((_, i) => (
-                  <span key={i} className="h-2.5 w-6 shrink-0 rounded-[2px] bg-[var(--dr-border-strong)]" />
-                ))}
-              </div>
-
-              <motion.div
-                style={{ x: panX }}
-                className="flex w-max items-stretch gap-7 px-10 will-change-transform"
-              >
-                {FILM_FRAMES.map((frame, idx) => (
-                  <article
-                    key={frame.code}
-                    className={`flex w-[480px] shrink-0 flex-col overflow-hidden rounded-[10px] border bg-[var(--dr-surface)] transition-colors duration-300 ${
-                      idx === activeIdx ? "border-[var(--dr-primary)]" : "border-[var(--dr-border)]"
-                    }`}
-                  >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden">
-                      <img
-                        src={frame.src}
-                        alt={frame.title}
-                        className="h-full w-full object-cover"
-                      />
-                      <span
-                        style={{ backgroundColor: frame.accent }}
-                        className="font-mono-num absolute left-4 top-4 rounded-[4px] px-2.5 py-1 text-[0.72rem] font-bold text-[#101319]"
-                      >
-                        {frame.day} · {frame.code}
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col justify-between p-5">
-                      <h3 className="font-display text-[1.375rem] font-bold tracking-[-0.025em] text-[var(--dr-ink)]">
-                        {frame.title}
-                      </h3>
-                      <p className="mt-1.5 text-[0.9375rem] leading-[1.55] text-[var(--dr-ink-secondary)]">
-                        {frame.note}
-                      </p>
-                    </div>
-                  </article>
-                ))}
-              </motion.div>
-
-              {/* Sprocket bottom */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none mt-5 flex justify-between gap-4 px-4 opacity-45"
-              >
-                {Array.from({ length: 28 }).map((_, i) => (
-                  <span key={i} className="h-2.5 w-6 shrink-0 rounded-[2px] bg-[var(--dr-border-strong)]" />
-                ))}
-              </div>
-            </div>
-
-            {/* Cobalt Progress Line */}
-            <div className="mx-auto w-full max-w-[1360px] px-8">
-              <div className="h-[3px] w-full overflow-hidden rounded-full bg-[var(--dr-border)]">
-                <motion.div
-                  style={{ scaleX: barScale, transformOrigin: "0% 50%" }}
-                  className="h-full w-full bg-[var(--dr-primary)]"
-                />
-              </div>
-            </div>
+          <div
+            role="tablist"
+            aria-label="Days of the week"
+            className="dr-rail-scroll flex w-full items-center gap-1.5 overflow-x-auto rounded-[10px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] p-1 sm:inline-flex sm:w-auto"
+          >
+            {FILM_FRAMES.map((frame, idx) => {
+              const active = idx === activeIdx;
+              return (
+                <button
+                  key={frame.code}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveIdx(idx)}
+                  className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-[7px] px-3.5 text-[0.8125rem] font-semibold transition-colors ${
+                    active ? "text-[var(--dr-primary-ink)]" : "text-[var(--dr-ink-secondary)] hover:text-[var(--dr-ink)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="dr-week-tab-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-[7px] bg-[var(--dr-primary)]"
+                    />
+                  )}
+                  <span className="relative z-10 font-mono-num">{frame.day.slice(0, 3)}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      ) : null}
 
-      {/* Mobile / Tablet / Reduced-Motion Swipeable Contact Sheet */}
-      <div className={`mx-auto max-w-[1360px] px-5 py-16 sm:px-8 ${reduce ? "" : "lg:hidden"}`}>
-        <p className="font-mono-num text-[0.8125rem] font-semibold text-[var(--dr-primary)]">
-          A week in frames
-        </p>
-        <h2 className="font-display mt-2 text-[clamp(2rem,6vw,2.75rem)] font-extrabold leading-[1.03] tracking-[-0.035em] text-[var(--dr-ink)]">
-          Scroll through how momentum builds.
-        </h2>
-
-        <div className="dr-rail-scroll mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
-          {FILM_FRAMES.map((frame) => (
-            <article
-              key={frame.code}
-              className="flex w-[290px] shrink-0 snap-start flex-col overflow-hidden rounded-[10px] border border-[var(--dr-border)] bg-[var(--dr-surface)]"
+        {/* Active Day Feature Spread — crisp eager image + note */}
+        <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:mt-10 lg:grid-cols-12 lg:gap-12 [&>*]:min-w-0">
+          <div className="relative overflow-hidden rounded-[12px] border border-[var(--dr-border-strong)] bg-[var(--dr-surface)] lg:col-span-7">
+            <img
+              src={FILM_FRAMES[activeIdx].src}
+              alt={FILM_FRAMES[activeIdx].title}
+              className="aspect-[16/10] w-full object-cover transition-opacity duration-300 lg:h-[440px]"
+            />
+            <span
+              style={{ backgroundColor: FILM_FRAMES[activeIdx].accent }}
+              className="font-mono-num absolute left-4 top-4 rounded-[4px] px-2.5 py-1 text-[0.72rem] font-bold text-[#101319]"
             >
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <img src={frame.src} alt={frame.title} className="h-full w-full object-cover" />
-                <span
-                  style={{ backgroundColor: frame.accent }}
-                  className="font-mono-num absolute left-3 top-3 rounded-[4px] px-2 py-0.5 text-[0.7rem] font-bold text-[#101319]"
+              {FILM_FRAMES[activeIdx].day} · {FILM_FRAMES[activeIdx].code}
+            </span>
+          </div>
+
+          <div className="space-y-6 lg:col-span-5">
+            <div>
+              <h3 className="font-display text-[clamp(1.65rem,2.6vw,2.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--dr-ink)]">
+                {FILM_FRAMES[activeIdx].title}
+              </h3>
+              <p className="mt-3 max-w-[42ch] text-[1rem] leading-[1.6] text-[var(--dr-ink-secondary)]">
+                {FILM_FRAMES[activeIdx].note}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2">
+              {FILM_FRAMES.map((frame, idx) => (
+                <button
+                  key={frame.code}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  aria-label={`View ${frame.day}: ${frame.title}`}
+                  className={`overflow-hidden rounded-[8px] border transition-colors ${
+                    idx === activeIdx ? "border-[var(--dr-primary)] ring-2 ring-[var(--dr-primary)]/25" : "border-[var(--dr-border)] opacity-70 hover:opacity-100"
+                  }`}
                 >
-                  {frame.day}
-                </span>
-              </div>
-              <div className="p-4">
-                <h3 className="font-display text-[1.125rem] font-bold text-[var(--dr-ink)]">
-                  {frame.title}
-                </h3>
-                <p className="mt-1 text-[0.875rem] leading-[1.5] text-[var(--dr-ink-secondary)]">
-                  {frame.note}
-                </p>
-              </div>
-            </article>
-          ))}
+                  <img src={frame.src} alt="" className="aspect-square w-full object-cover" />
+                </button>
+              ))}
+            </div>
+
+            <Link
+              href="/app"
+              className="dr-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 text-[0.9375rem] font-semibold sm:w-auto"
+            >
+              Open workspace
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
