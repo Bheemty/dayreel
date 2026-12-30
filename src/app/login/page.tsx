@@ -66,7 +66,9 @@ export default function LoginPage() {
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <ThemeToggle variant="icon" />
+            <div className="hidden lg:block">
+              <ThemeToggle variant="icon" />
+            </div>
             <Link
               href="/signup"
               className="dr-nav-link inline-flex min-h-[44px] items-center px-3 text-[0.9375rem] font-medium"

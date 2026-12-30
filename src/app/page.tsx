@@ -1,10 +1,13 @@
 import { Navbar } from "@/components/Navbar";
 import { KineticHero } from "@/components/KineticHero";
+import { DayReelJourney } from "@/components/DayReelJourney";
 import { LivingReel } from "@/components/LivingReel";
 import { RoleShowcase } from "@/components/RoleShowcase";
 import { WebMobileShowcase } from "@/components/WebMobileShowcase";
 import { StreakLab } from "@/components/StreakLab";
 import { RecapStudio } from "@/components/RecapStudio";
+import { MobileAppSection } from "@/components/MobileAppSection";
+import { FaqSection } from "@/components/FaqSection";
 import { PricingAndFooter } from "@/components/PricingAndFooter";
 
 export default function HomePage() {
@@ -13,10 +16,11 @@ export default function HomePage() {
       <Navbar variant="landing" />
       <main>
         <KineticHero />
+        <DayReelJourney />
+        <RoleShowcase />
         <div className="w-full bg-[#101319] text-[#F1EFE9]">
           <LivingReel />
         </div>
-        <RoleShowcase />
         <div className="w-full bg-[var(--dr-surface-tint)]">
           <StreakLab />
         </div>
@@ -24,6 +28,8 @@ export default function HomePage() {
         <div className="w-full bg-[var(--dr-surface)]">
           <RecapStudio />
         </div>
+        <MobileAppSection />
+        <FaqSection />
         <PricingAndFooter />
       </main>
     </div>

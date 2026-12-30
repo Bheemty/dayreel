@@ -15,12 +15,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useDayReelState } from "@/lib/dayreel-store";
 
 const NAV_LINKS = [
-  { href: "#reel", id: "reel", label: "Reel" },
+  { href: "#journey", id: "journey", label: "How it rolls" },
   { href: "#roles", id: "roles", label: "Roles" },
-  { href: "#streak", id: "streak", label: "Streak" },
-  { href: "#recap", id: "recap", label: "Recap" },
+  { href: "#reel", id: "reel", label: "Reel" },
+  { href: "#mobile-app", id: "mobile-app", label: "Mobile app" },
+  { href: "#faq", id: "faq", label: "FAQ" },
   { href: "#pricing", id: "pricing", label: "Pricing" },
-  { href: "/u/taye", id: "public-reel", label: "Public reel" },
 ];
 
 export function Navbar({ variant = "landing" }: { variant?: "landing" | "subpage" }) {
