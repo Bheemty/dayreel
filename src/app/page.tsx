@@ -14,7 +14,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[var(--dr-canvas)] text-[var(--dr-ink)]">
       <Navbar variant="landing" />
-      <main>
+      <main id="main-content">
         <KineticHero />
         <DayReelJourney />
         <RoleShowcase />

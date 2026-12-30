@@ -113,7 +113,7 @@ export function LivingReel() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setFilter(tab)}
-                className={`relative pb-2 text-[0.9rem] font-semibold transition-colors ${
+                className={`relative inline-flex min-h-[42px] items-center px-1 text-[0.9rem] font-semibold transition-colors ${
                   active
                     ? "text-[var(--dr-ink)]"
                     : "text-[var(--dr-ink-muted)] hover:text-[var(--dr-ink)]"
@@ -302,7 +302,7 @@ export function LivingReel() {
                 key={tag}
                 type="button"
                 onClick={() => setDiscipline(tag)}
-                className={`rounded-[6px] border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors ${
+                className={`inline-flex min-h-[40px] items-center rounded-[6px] border px-3.5 text-[0.8125rem] font-medium transition-colors ${
                   discipline === tag
                     ? "border-[var(--dr-primary)] bg-[var(--dr-primary-soft)] text-[var(--dr-primary)]"
                     : "border-[var(--dr-border)] bg-transparent text-[var(--dr-ink-muted)] hover:text-[var(--dr-ink)]"

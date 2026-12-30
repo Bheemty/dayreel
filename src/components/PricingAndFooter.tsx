@@ -342,8 +342,8 @@ export function PricingAndFooter() {
           <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--dr-border-strong)] pt-6 text-[0.875rem] text-[var(--dr-ink-muted)] sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} DayReel. Show up daily, leave proof behind.</p>
             <div className="flex flex-wrap items-center gap-5">
-              <Link href="/privacy" className="hover:text-[var(--dr-ink)]">Privacy</Link>
-              <Link href="/terms" className="hover:text-[var(--dr-ink)]">Terms</Link>
+              <Link href="/privacy" className="inline-flex min-h-[44px] items-center hover:text-[var(--dr-ink)]">Privacy</Link>
+              <Link href="/terms" className="inline-flex min-h-[44px] items-center hover:text-[var(--dr-ink)]">Terms</Link>
               <span className="font-mono-num">dayreel.app</span>
             </div>
           </div>

@@ -33,13 +33,31 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DayReel — Daily proof of work for every tech role.",
+  metadataBase: new URL("https://dayreel.app"),
+  title: {
+    default: "DayReel — Every day leaves a frame.",
+    template: "%s · DayReel",
+  },
   description:
-    "Built for designers, engineers, data analysts, AI/ML builders, DevOps, QA, security, PMs, writers, and founders. Log one quick win a day and turn steady craft into a living reel.",
+    "Daily proof of work for designers, engineers, data analysts, AI/ML builders, writers, and founders. Log one honest win a day and turn steady craft into a living reel.",
   applicationName: "DayReel",
   icons: {
     icon: "/brand/dayreel-mark.svg",
     apple: "/brand/dayreel-mark.svg",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "DayReel",
+    title: "DayReel — Every day leaves a frame.",
+    description:
+      "Log one honest win a day. Build a role-tailored living reel, streak ring, and shareable Friday recap poster.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DayReel — Every day leaves a frame.",
+    description:
+      "Daily proof of work for every tech & creative role — with streaks, multi-tag logs, and Friday recap posters.",
   },
 };
 
@@ -70,6 +88,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[8px] focus:bg-[var(--dr-primary)] focus:px-4 focus:py-2.5 focus:text-[0.875rem] focus:font-semibold focus:text-[var(--dr-primary-ink)]"
+        >
+          Skip to main content
+        </a>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
