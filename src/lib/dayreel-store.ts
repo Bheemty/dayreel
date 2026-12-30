@@ -894,12 +894,42 @@ export interface LocalAccount {
   onboarded: boolean;
 }
 
+export type DayReelPlan = "free" | "pro" | "circle";
+
+export const DAYREEL_PLANS: Record<
+  DayReelPlan,
+  { name: string; ngn: number; usd: number; maxCircle: number | null; summary: string }
+> = {
+  free: {
+    name: "Free",
+    ngn: 0,
+    usd: 0,
+    maxCircle: 5,
+    summary: "Daily logs, public reel, streak ring, standard Friday recap PNG, 1 circle up to 5.",
+  },
+  pro: {
+    name: "Pro",
+    ngn: 2500,
+    usd: 3,
+    maxCircle: 10,
+    summary: "Custom domain, all 4 poster themes without watermark, 2 monthly freezes & archive export.",
+  },
+  circle: {
+    name: "Circle",
+    ngn: 7500,
+    usd: 9,
+    maxCircle: null,
+    summary: "Private team feed, weekly lead digest, custom studio accent & cohort overview.",
+  },
+};
+
 export interface DayReelState {
   handle: string;
   displayName: string;
   bio: string;
   avatarUrl?: string;
   role: UserRoleId;
+  plan: DayReelPlan;
   weeklyGoal: number;
   reminderTime: string;
   streakFreezes: number;
@@ -1223,6 +1253,7 @@ const INITIAL_STATE: DayReelState = {
   bio: "Product designer collecting daily interface sketches, layout tests, and shipping notes.",
   avatarUrl: undefined,
   role: "designer",
+  plan: "free",
   weeklyGoal: 5,
   reminderTime: "6:00 PM",
   streakFreezes: 2,
@@ -1271,6 +1302,7 @@ function getSnapshot(): DayReelState {
         Array.isArray(parsed.circleMembers) ? parsed.circleMembers : SAMPLE_CIRCLE,
       customRoles: Array.isArray(parsed.customRoles) ? parsed.customRoles : [],
       customTags: Array.isArray(parsed.customTags) ? parsed.customTags : [],
+      plan: parsed.plan === "pro" || parsed.plan === "circle" ? parsed.plan : "free",
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
       frames: Array.isArray(parsed.frames) && parsed.frames.length > 0 ? parsed.frames : INITIAL_FRAMES,
       streakDays:
@@ -1554,6 +1586,10 @@ export function addCustomTag(rawTag: string): string {
     };
   });
   return clean;
+}
+
+export function setDayReelPlan(plan: DayReelPlan) {
+  commitState((prev) => ({ ...prev, plan }));
 }
 
 export function switchRole(nextRole: UserRoleId) {

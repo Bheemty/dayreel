@@ -6,13 +6,16 @@ import { useRouter } from "next/navigation";
 import { Camera, Check, ExternalLink, LogOut, Trash2, Users } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import {
+  DAYREEL_PLANS,
   deleteAccount,
   getAllRoles,
   getRoleProfile,
   REMINDER_OPTIONS_12H,
+  setDayReelPlan,
   signOutAccount,
   updateProfile,
   useDayReelState,
+  type DayReelPlan,
   type UserRoleId,
 } from "@/lib/dayreel-store";
 
@@ -314,6 +317,58 @@ export default function ProfilePage() {
           >
             Manage circle
           </Link>
+        </section>
+
+        {/* Subscription Plan Preview Card */}
+        <section className="space-y-4 rounded-[22px] border border-[var(--dr-border)] bg-[var(--dr-surface)] p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 className="font-display text-[1.1875rem] font-bold">
+                Subscription plan
+              </h2>
+              <p className="mt-1 text-[0.875rem] text-[var(--dr-ink-secondary)]">
+                Switch plans locally to preview Free limits versus Pro &amp; Circle features.
+              </p>
+            </div>
+            <span className="font-mono-num rounded-full bg-[var(--dr-primary-soft)] px-3 py-1 text-[0.75rem] font-semibold text-[var(--dr-primary)]">
+              Current: {DAYREEL_PLANS[state.plan].name}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {(["free", "pro", "circle"] as DayReelPlan[]).map((key) => {
+              const p = DAYREEL_PLANS[key];
+              const active = state.plan === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setDayReelPlan(key)}
+                  aria-pressed={active}
+                  className={`flex flex-col items-start justify-between gap-2.5 rounded-2xl border p-4 text-left transition-colors ${
+                    active
+                      ? "border-[var(--dr-primary)] bg-[var(--dr-primary-soft)]"
+                      : "border-[var(--dr-border)] bg-[var(--dr-canvas)] hover:border-[var(--dr-border-strong)]"
+                  }`}
+                >
+                  <div>
+                    <div className="font-display text-[1.0625rem] font-bold text-[var(--dr-ink)]">
+                      {p.name}
+                    </div>
+                    <div className="font-mono-num mt-0.5 text-[0.9375rem] font-semibold text-[var(--dr-primary)]">
+                      ₦{p.ngn.toLocaleString("en-NG")}/mo · ${p.usd}
+                    </div>
+                    <p className="mt-2 text-[0.8125rem] leading-[1.45] text-[var(--dr-ink-secondary)]">
+                      {p.summary}
+                    </p>
+                  </div>
+                  <span className="text-[0.75rem] font-semibold text-[var(--dr-primary)]">
+                    {active ? "Active preview ✓" : "Preview tier"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         {/* Account & Website Escape Route */}
