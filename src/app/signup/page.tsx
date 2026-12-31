@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { loginDemoAccount, registerAccount } from "@/lib/dayreel-store";
+import { registerAccount } from "@/lib/dayreel-store";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -42,11 +42,6 @@ export default function SignupPage() {
     }
     setError(null);
     router.push("/onboarding");
-  };
-
-  const handleDemo = () => {
-    loginDemoAccount();
-    router.push("/app");
   };
 
   return (
@@ -235,14 +230,6 @@ export default function SignupPage() {
               className="dr-btn-primary inline-flex min-h-[54px] w-full items-center justify-center text-[1rem] font-semibold disabled:opacity-60"
             >
               {submitting ? "Creating account..." : "Create account & continue"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDemo}
-              className="dr-btn-secondary inline-flex min-h-[52px] w-full items-center justify-center text-[0.96875rem] font-semibold"
-            >
-              Try demo workspace (switch roles inside)
             </button>
           </form>
 

@@ -363,7 +363,7 @@ export default function ProfilePage() {
                     </p>
                   </div>
                   <span className="text-[0.75rem] font-semibold text-[var(--dr-primary)]">
-                    {active ? "Active preview ✓" : "Preview tier"}
+                    {active ? "Active plan" : "Select plan"}
                   </span>
                 </button>
               );

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { loginAccount, loginDemoAccount, useDayReelState } from "@/lib/dayreel-store";
+import { loginAccount, useDayReelState } from "@/lib/dayreel-store";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -153,17 +153,6 @@ export default function LoginPage() {
               className="dr-btn-primary inline-flex min-h-[50px] w-full items-center justify-center text-[0.96875rem] font-semibold"
             >
               Log in
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                loginDemoAccount();
-                router.push("/app");
-              }}
-              className="dr-btn-secondary inline-flex min-h-[48px] w-full items-center justify-center text-[0.9375rem] font-semibold"
-            >
-              Try demo workspace (switch roles inside)
             </button>
           </form>
 

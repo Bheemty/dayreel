@@ -1580,7 +1580,7 @@ export function loginAccount(input: {
   const state = getSnapshot();
   const match = state.accounts.find((a) => a.email === email);
   if (!match) {
-    return { ok: false, error: "No local account found for that email. Sign up first or try the demo." };
+    return { ok: false, error: "No account found for that email. Create a free account first." };
   }
   if (match.password !== input.password) {
     return { ok: false, error: "Password does not match this account." };

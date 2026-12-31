@@ -262,10 +262,10 @@ export function PricingAndFooter() {
                 Create free account
               </Link>
               <Link
-                href="/app"
+                href="/login"
                 className="dr-btn-secondary inline-flex min-h-[50px] w-full items-center justify-center px-7 text-[0.96875rem] font-semibold sm:flex-1"
               >
-                Open demo app
+                Log in
               </Link>
             </div>
           </motion.div>
