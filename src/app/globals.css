@@ -257,6 +257,13 @@
 }
 
 /* Reduced motion compliance — keep state fades, eliminate movement */
+input,
+textarea,
+select {
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 140px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Check, ExternalLink, LogOut, Trash2, Users } from "lucide-react";
+import { ConfirmBottomSheet, type ConfirmSheetState } from "@/components/ConfirmBottomSheet";
 import { AppShell } from "@/components/AppShell";
 import {
   DAYREEL_PLANS,
@@ -32,7 +33,7 @@ export default function ProfilePage() {
   const [weeklyGoal, setWeeklyGoal] = useState(state.weeklyGoal);
   const [reminderTime, setReminderTime] = useState(state.reminderTime);
   const [saved, setSaved] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirm, setConfirm] = useState<ConfirmSheetState | null>(null);
 
   const initials = (displayName || "D")
     .split(/\s+/)
@@ -406,7 +407,15 @@ export default function ProfilePage() {
             </div>
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={() =>
+                setConfirm({
+                  title: "Sign out of DayReel?",
+                  message: "Your frames and streak stay safely saved in this browser.",
+                  confirmLabel: "Sign out",
+                  tone: "danger",
+                  onConfirm: handleSignOut,
+                })
+              }
               className="dr-btn-secondary inline-flex min-h-[46px] items-center justify-center gap-2 px-5 text-[0.875rem] font-semibold"
             >
               <LogOut className="h-4 w-4" />
@@ -424,36 +433,27 @@ export default function ProfilePage() {
               </p>
             </div>
 
-            {!confirmDelete ? (
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] px-5 text-[0.875rem] font-semibold text-[var(--dr-pulse-text)]"
-              >
-                <Trash2 className="h-4 w-4" />
-                Delete account
-              </button>
-            ) : (
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="dr-btn-secondary inline-flex min-h-[46px] items-center justify-center px-5 text-[0.875rem] font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[var(--dr-pulse)] px-5 text-[0.875rem] font-semibold text-[var(--dr-canvas)]"
-                >
-                  Confirm delete
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() =>
+                setConfirm({
+                  title: "Delete DayReel account?",
+                  message: "Clears your local profile, uploaded items, and streak progress.",
+                  detail: "This cannot be undone.",
+                  confirmLabel: "Confirm delete",
+                  tone: "danger",
+                  onConfirm: handleDelete,
+                })
+              }
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[var(--dr-pulse)] bg-[var(--dr-pulse-soft)] px-5 text-[0.875rem] font-semibold text-[var(--dr-pulse-text)]"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete account
+            </button>
           </div>
         </section>
       </main>
+      <ConfirmBottomSheet state={confirm} onClose={() => setConfirm(null)} />
     </AppShell>
   );
 }

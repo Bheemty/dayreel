@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans, Instrument_Serif, Roboto_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
+import { MobileKeyboardGuard } from "@/components/MobileKeyboardGuard";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -94,7 +95,10 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <MobileKeyboardGuard />
+          {children}
+        </MotionProvider>
       </body>
     </html>
   );
